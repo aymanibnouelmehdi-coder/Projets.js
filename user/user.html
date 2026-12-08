@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BizFlow - Espace utilisateur</title>
+</head>
+<body>
+  <div class="user-layout">
+    <aside class="user-sidebar" aria-label="Navigation principale de l'utilisateur">
+      <header class="sidebar-brand">
+        <a class="brand-link" href="#dashboard" aria-label="BizFlow - Accueil du tableau de bord">
+          <span class="brand-name">BizFlow</span>
+          <span class="brand-description">Gestion d'entreprise</span>
+        </a>
+      </header>
+
+      <nav class="sidebar-navigation" aria-label="Espace utilisateur">
+        <ul>
+          <li>
+            <a href="#dashboard" aria-current="page">Tableau de bord</a>
+          </li>
+          <li>
+            <a href="#customers">Clients</a>
+          </li>
+          <li>
+            <a href="#products">Produits</a>
+          </li>
+          <li>
+            <a href="#suppliers">Fournisseurs</a>
+          </li>
+          <li>
+            <a href="#employees">Employés</a>
+          </li>
+          <li>
+            <a href="#orders">Commandes</a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-account">
+        <section class="user-profile" aria-label="Profil utilisateur">
+          <span class="user-profile-name">Nom de l'utilisateur</span>
+          <span class="user-profile-role">Utilisateur</span>
+        </section>
+
+        <button class="logout-action" type="button" aria-label="Se déconnecter">
+          Déconnexion
+        </button>
+      </div>
+    </aside>
+
+    <div class="user-workspace">
+      <header class="user-navbar">
+        <div class="navbar-page-context" aria-label="Emplacement actuel">
+          <nav class="breadcrumb" aria-label="Fil d'Ariane">
+            <ol>
+              <li><a href="#dashboard">Espace utilisateur</a></li>
+              <li aria-current="page">Tableau de bord</li>
+            </ol>
+          </nav>
+          <h1 id="page-title">Tableau de bord</h1>
+        </div>
+
+        <div class="navbar-tools">
+          <form class="navbar-search" role="search">
+            <label for="workspace-search">Rechercher</label>
+            <input
+              id="workspace-search"
+              name="search"
+              type="search"
+              placeholder="Rechercher dans BizFlow"
+            >
+          </form>
+
+          <button class="notification-action" type="button" aria-label="Voir les notifications">
+            Notifications
+          </button>
+
+          <div class="language-selector">
+            <label for="workspace-language">Langue</label>
+            <select id="workspace-language" name="language">
+              <option value="fr" selected>Français</option>
+              <option value="en">English</option>
+              <option value="ar">العربية</option>
+            </select>
+          </div>
+
+          <section class="navbar-profile" aria-label="Informations du profil utilisateur">
+            <span class="navbar-profile-name">Nom de l'utilisateur</span>
+            <span class="navbar-profile-role">Utilisateur</span>
+          </section>
+        </div>
+      </header>
+
+      <main class="user-main" id="main-content">
+        <section class="welcome-section" id="dashboard" aria-labelledby="welcome-title">
+          <div class="welcome-content">
+            <h2 id="welcome-title">Bonjour, [Nom de l'utilisateur]</h2>
+            <p>
+              Gérez les activités de votre espace utilisateur BizFlow depuis cette vue d'ensemble.
+            </p>
+            <time id="current-date" datetime="2026-12-08">8 décembre 2026</time>
+          </div>
+
+          <button class="primary-action create-order-action" type="button" data-action="open-create-order" data-target="create-order-section">
+            Create New Order
+          </button>
+        </section>
+
+        <section class="kpi-section" aria-labelledby="kpi-section-title">
+          <h2 id="kpi-section-title">Indicateurs clés</h2>
+
+          <div class="kpi-grid">
+            <article class="kpi-card kpi-customers" id="kpi-customers">
+              <span class="kpi-icon" aria-hidden="true">C</span>
+              <h3>Total Customers</h3>
+              <p class="kpi-value" id="total-customers">—</p>
+              <p class="kpi-description">Nombre total de clients</p>
+            </article>
+
+            <article class="kpi-card kpi-products" id="kpi-products">
+              <span class="kpi-icon" aria-hidden="true">P</span>
+              <h3>Total Products</h3>
+              <p class="kpi-value" id="total-products">—</p>
+              <p class="kpi-description">Nombre total de produits</p>
+            </article>
+
+            <article class="kpi-card kpi-suppliers" id="kpi-suppliers">
+              <span class="kpi-icon" aria-hidden="true">F</span>
+              <h3>Total Suppliers</h3>
+              <p class="kpi-value" id="total-suppliers">—</p>
+              <p class="kpi-description">Nombre total de fournisseurs</p>
+            </article>
+
+            <article class="kpi-card kpi-employees" id="kpi-employees">
+              <span class="kpi-icon" aria-hidden="true">E</span>
+              <h3>Total Employees</h3>
+              <p class="kpi-value" id="total-employees">—</p>
+              <p class="kpi-description">Nombre total d'employés</p>
+            </article>
+
+            <article class="kpi-card kpi-orders" id="kpi-orders">
+              <span class="kpi-icon" aria-hidden="true">O</span>
+              <h3>Total Orders</h3>
+              <p class="kpi-value" id="total-orders">—</p>
+              <p class="kpi-description">Nombre total de commandes</p>
+            </article>
+
+            <article class="kpi-card kpi-revenue">
+              <span class="kpi-icon" aria-hidden="true">R</span>
+              <h3>Total Revenue</h3>
+              <p class="kpi-value" id="total-revenue">—</p>
+              <p class="kpi-description">Chiffre d'affaires total</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="charts-section" aria-labelledby="charts-section-title">
+          <h2 id="charts-section-title">Analyses graphiques</h2>
+
+          <div class="charts-grid">
+            <article class="chart-card chart-card-line" aria-labelledby="orders-overview-title">
+              <header class="chart-card-header">
+                <h3 id="orders-overview-title">Orders Overview — Line Chart</h3>
+                <p>Évolution du nombre de commandes dans le temps.</p>
+              </header>
+              <div
+                class="chart-placeholder"
+                id="orders-overview-chart"
+                role="img"
+                aria-label="Graphique linéaire de la vue d'ensemble des commandes"
+              ></div>
+            </article>
+
+            <article class="chart-card chart-card-bar" aria-labelledby="revenue-analysis-title">
+              <header class="chart-card-header">
+                <h3 id="revenue-analysis-title">Revenue Analysis — Bar Chart</h3>
+                <p>Comparaison des revenus sur les périodes disponibles.</p>
+              </header>
+              <div
+                class="chart-placeholder"
+                id="revenue-analysis-chart"
+                role="img"
+                aria-label="Graphique en barres de l'analyse des revenus"
+              ></div>
+            </article>
+
+            <article class="chart-card chart-card-pie" aria-labelledby="orders-status-title">
+              <header class="chart-card-header">
+                <h3 id="orders-status-title">Orders by Status — Pie Chart</h3>
+                <p>Répartition des commandes selon leur statut.</p>
+              </header>
+              <div
+                class="chart-placeholder"
+                id="orders-status-chart"
+                role="img"
+                aria-label="Graphique circulaire des commandes par statut"
+              ></div>
+            </article>
+
+            <article class="chart-card chart-card-donut" aria-labelledby="products-category-title">
+              <header class="chart-card-header">
+                <h3 id="products-category-title">Products by Category — Donut Chart</h3>
+                <p>Répartition des produits par catégorie.</p>
+              </header>
+              <div
+                class="chart-placeholder"
+                id="products-category-chart"
+                role="img"
+                aria-label="Graphique en anneau des produits par catégorie"
+              ></div>
+            </article>
+
+            <article class="chart-card chart-card-area" aria-labelledby="monthly-performance-title">
+              <header class="chart-card-header">
+                <h3 id="monthly-performance-title">Monthly Performance — Area Chart</h3>
+                <p>Évolution mensuelle de la performance globale.</p>
+              </header>
+              <div
+                class="chart-placeholder"
+                id="monthly-performance-chart"
+                role="img"
+                aria-label="Graphique en aires de la performance mensuelle"
+              ></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="recent-orders-section" id="recent-orders" aria-labelledby="recent-orders-title">
+          <header class="section-header">
+            <h2 id="recent-orders-title">Commandes récentes</h2>
+          </header>
+
+          <div class="table-container">
+            <table class="data-table recent-orders-table">
+              <caption>Liste des commandes récentes</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Order Number</th>
+                  <th scope="col">Customer</th>
+                  <th scope="col">Order Date</th>
+                  <th scope="col">Total</th>
+                  <th scope="col">Payment Status</th>
+                  <th scope="col">Order Status</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="recent-orders-table-body">
+                <tr class="table-placeholder-row">
+                  <td>—</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td>
+                    <button class="table-action" type="button" disabled aria-label="Voir les détails de la commande">
+                      Afficher
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="low-stock-section" id="low-stock-products" aria-labelledby="low-stock-title">
+          <header class="section-header">
+            <h2 id="low-stock-title">Produits à faible stock</h2>
+          </header>
+
+          <div class="table-container">
+            <table class="data-table low-stock-table">
+              <caption>Liste des produits à faible stock</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Product</th>
+                  <th scope="col">SKU</th>
+                  <th scope="col">Available Stock</th>
+                  <th scope="col">Minimum Stock</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody id="low-stock-table-body">
+                <tr class="table-placeholder-row">
+                  <td>—</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td>—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="quick-actions-section" aria-labelledby="quick-actions-title">
+          <h2 id="quick-actions-title">Actions rapides</h2>
+
+          <nav class="quick-actions" aria-label="Actions rapides">
+            <a class="quick-action-link" href="#customers">View Customers</a>
+            <a class="quick-action-link" href="#products">View Products</a>
+            <a class="quick-action-link" href="#orders">View Orders</a>
+          </nav>
+        </section>
+
+        <section class="module-section customers-module" id="customers" data-module="customers" aria-labelledby="customers-title" hidden>
+          <header class="module-header">
+            <div>
+              <h2 id="customers-title">Customers</h2>
+              <p>Consultez, recherchez et exportez les informations des clients.</p>
+            </div>
+            <p class="module-count">Total customers: <strong id="customers-count">—</strong></p>
+            <button class="export-action" id="export-customers" type="button">Exporter en CSV</button>
+          </header>
+
+          <form class="module-filters" role="search" aria-label="Rechercher des clients">
+            <div class="filter-field">
+              <label for="customers-search">Nom, e-mail ou entreprise</label>
+              <input id="customers-search" name="customers-search" type="search" placeholder="Rechercher un client">
+            </div>
+            <div class="filter-field">
+              <label for="customers-city">Ville</label>
+              <select id="customers-city" name="customers-city">
+                <option value="">Toutes les villes</option>
+              </select>
+            </div>
+          </form>
+
+          <div class="table-container">
+            <table class="data-table customers-table">
+              <caption>Liste des clients</caption>
+              <thead>
+                <tr>
+                  <th scope="col" data-sort="customer">Customer</th>
+                  <th scope="col" data-sort="email">Email</th>
+                  <th scope="col" data-sort="phone">Phone</th>
+                  <th scope="col" data-sort="company">Company</th>
+                  <th scope="col" data-sort="city">City</th>
+                  <th scope="col" data-sort="registration-date">Registration Date</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="customers-table-body">
+                <tr class="table-placeholder-row">
+                  <td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>
+                  <td><button class="table-action" type="button" disabled aria-label="Voir les détails du client">Afficher</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <nav class="pagination" aria-label="Pagination des clients">
+            <button type="button" class="pagination-previous" disabled>Previous</button>
+            <span>Page <strong id="customers-current-page">—</strong> sur <strong id="customers-total-pages">—</strong></span>
+            <button type="button" class="pagination-next" disabled>Next</button>
+            <label for="customers-page-size">Éléments par page</label>
+            <select id="customers-page-size" name="customers-page-size">
+              <option value="10">10</option><option value="25">25</option><option value="50">50</option>
+            </select>
+          </nav>
+
+          <aside class="detail-placeholder" id="customer-detail" aria-labelledby="customer-detail-title">
+            <h3 id="customer-detail-title">Détails du client</h3>
+            <p>Le détail du client sélectionné sera affiché ici.</p>
+          </aside>
+        </section>
+
+        <section class="module-section products-module" id="products" data-module="products" aria-labelledby="products-title" hidden>
+          <header class="module-header">
+            <div>
+              <h2 id="products-title">Products</h2>
+              <p>Consultez, recherchez et exportez les informations des produits.</p>
+            </div>
+            <p class="module-count">Total products: <strong id="products-count">—</strong></p>
+            <button class="export-action" id="export-products" type="button">Exporter en CSV</button>
+          </header>
+
+          <form class="module-filters" role="search" aria-label="Rechercher des produits">
+            <div class="filter-field">
+              <label for="products-search">Nom du produit ou SKU</label>
+              <input id="products-search" name="products-search" type="search" placeholder="Rechercher un produit">
+            </div>
+            <div class="filter-field">
+              <label for="products-category">Catégorie</label>
+              <select id="products-category" name="products-category"><option value="">Toutes les catégories</option></select>
+            </div>
+            <div class="filter-field">
+              <label for="products-stock-status">Statut du stock</label>
+              <select id="products-stock-status" name="products-stock-status"><option value="">Tous les stocks</option></select>
+            </div>
+          </form>
+
+          <div class="table-container">
+            <table class="data-table products-table">
+              <caption>Liste des produits</caption>
+              <thead><tr>
+                <th scope="col" data-sort="product">Product</th><th scope="col" data-sort="sku">SKU</th>
+                <th scope="col" data-sort="category">Category</th><th scope="col" data-sort="price">Price</th>
+                <th scope="col" data-sort="available-stock">Available Stock</th><th scope="col" data-sort="minimum-stock">Minimum Stock</th>
+                <th scope="col" data-sort="supplier">Supplier</th><th scope="col">Actions</th>
+              </tr></thead>
+              <tbody id="products-table-body"><tr class="table-placeholder-row">
+                <td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>
+                <td><button class="table-action" type="button" disabled aria-label="Voir les détails du produit">Afficher</button></td>
+              </tr></tbody>
+            </table>
+          </div>
+
+          <nav class="pagination" aria-label="Pagination des produits">
+            <button type="button" class="pagination-previous" disabled>Previous</button>
+            <span>Page <strong id="products-current-page">—</strong> sur <strong id="products-total-pages">—</strong></span>
+            <button type="button" class="pagination-next" disabled>Next</button>
+            <label for="products-page-size">Éléments par page</label>
+            <select id="products-page-size" name="products-page-size"><option value="10">10</option><option value="25">25</option><option value="50">50</option></select>
+          </nav>
+
+          <aside class="detail-placeholder" id="product-detail" aria-labelledby="product-detail-title">
+            <h3 id="product-detail-title">Détails du produit</h3><p>Le détail du produit sélectionné sera affiché ici.</p>
+          </aside>
+        </section>
+
+        <section class="module-section suppliers-module" id="suppliers" data-module="suppliers" aria-labelledby="suppliers-title" hidden>
+          <header class="module-header">
+            <div><h2 id="suppliers-title">Suppliers</h2><p>Consultez, recherchez et exportez les informations des fournisseurs.</p></div>
+            <p class="module-count">Total suppliers: <strong id="suppliers-count">—</strong></p>
+            <button class="export-action" id="export-suppliers" type="button">Exporter en CSV</button>
+          </header>
+
+          <form class="module-filters" role="search" aria-label="Rechercher des fournisseurs">
+            <div class="filter-field"><label for="suppliers-search">Entreprise, contact ou e-mail</label><input id="suppliers-search" name="suppliers-search" type="search" placeholder="Rechercher un fournisseur"></div>
+            <div class="filter-field"><label for="suppliers-city">Ville</label><select id="suppliers-city" name="suppliers-city"><option value="">Toutes les villes</option></select></div>
+            <div class="filter-field"><label for="suppliers-status">Statut</label><select id="suppliers-status" name="suppliers-status"><option value="">Tous les statuts</option></select></div>
+          </form>
+
+          <div class="table-container"><table class="data-table suppliers-table"><caption>Liste des fournisseurs</caption>
+            <thead><tr><th scope="col" data-sort="company">Company</th><th scope="col" data-sort="contact">Contact Person</th><th scope="col" data-sort="email">Email</th><th scope="col" data-sort="phone">Phone</th><th scope="col" data-sort="city">City</th><th scope="col" data-sort="category">Category</th><th scope="col" data-sort="status">Status</th><th scope="col">Actions</th></tr></thead>
+            <tbody id="suppliers-table-body"><tr class="table-placeholder-row"><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td><button class="table-action" type="button" disabled aria-label="Voir les détails du fournisseur">Afficher</button></td></tr></tbody>
+          </table></div>
+
+          <nav class="pagination" aria-label="Pagination des fournisseurs">
+            <button type="button" class="pagination-previous" disabled>Previous</button><span>Page <strong id="suppliers-current-page">—</strong> sur <strong id="suppliers-total-pages">—</strong></span><button type="button" class="pagination-next" disabled>Next</button>
+            <label for="suppliers-page-size">Éléments par page</label><select id="suppliers-page-size" name="suppliers-page-size"><option value="10">10</option><option value="25">25</option><option value="50">50</option></select>
+          </nav>
+
+          <aside class="detail-placeholder" id="supplier-detail" aria-labelledby="supplier-detail-title"><h3 id="supplier-detail-title">Détails du fournisseur</h3><p>Le détail du fournisseur sélectionné sera affiché ici.</p></aside>
+        </section>
+
+        <section class="module-section employees-module" id="employees" data-module="employees" aria-labelledby="employees-title" hidden>
+          <header class="module-header">
+            <div><h2 id="employees-title">Employees</h2><p>Consultez, recherchez et exportez les informations des employés.</p></div>
+            <p class="module-count">Total employees: <strong id="employees-count">—</strong></p>
+            <button class="export-action" id="export-employees" type="button">Exporter en CSV</button>
+          </header>
+
+          <form class="module-filters" role="search" aria-label="Rechercher des employés">
+            <div class="filter-field"><label for="employees-search">Nom, e-mail ou poste</label><input id="employees-search" name="employees-search" type="search" placeholder="Rechercher un employé"></div>
+            <div class="filter-field"><label for="employees-department">Département</label><select id="employees-department" name="employees-department"><option value="">Tous les départements</option></select></div>
+            <div class="filter-field"><label for="employees-status">Statut d'emploi</label><select id="employees-status" name="employees-status"><option value="">Tous les statuts</option></select></div>
+          </form>
+
+          <div class="table-container"><table class="data-table employees-table"><caption>Liste des employés</caption>
+            <thead><tr><th scope="col" data-sort="employee">Employee</th><th scope="col" data-sort="email">Email</th><th scope="col" data-sort="phone">Phone</th><th scope="col" data-sort="position">Position</th><th scope="col" data-sort="department">Department</th><th scope="col" data-sort="hire-date">Hire Date</th><th scope="col" data-sort="status">Status</th><th scope="col">Actions</th></tr></thead>
+            <tbody id="employees-table-body"><tr class="table-placeholder-row"><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td><button class="table-action" type="button" disabled aria-label="Voir les détails de l'employé">Afficher</button></td></tr></tbody>
+          </table></div>
+
+          <nav class="pagination" aria-label="Pagination des employés">
+            <button type="button" class="pagination-previous" disabled>Previous</button><span>Page <strong id="employees-current-page">—</strong> sur <strong id="employees-total-pages">—</strong></span><button type="button" class="pagination-next" disabled>Next</button>
+            <label for="employees-page-size">Éléments par page</label><select id="employees-page-size" name="employees-page-size"><option value="10">10</option><option value="25">25</option><option value="50">50</option></select>
+          </nav>
+
+          <aside class="detail-placeholder" id="employee-detail" aria-labelledby="employee-detail-title"><h3 id="employee-detail-title">Détails de l'employé</h3><p>Le détail de l'employé sélectionné sera affiché ici.</p></aside>
+        </section>
+
+        <section class="module-section orders-module" id="orders" data-module="orders" aria-labelledby="orders-title" hidden>
+          <header class="module-header">
+            <div><h2 id="orders-title">Orders</h2><p>Consultez, recherchez, exportez et créez de nouvelles commandes.</p></div>
+            <p class="module-count">Total orders: <strong id="orders-count">—</strong></p>
+            <button class="primary-action create-order-action" id="create-order-action" type="button" data-action="open-create-order" data-target="create-order-section">Create New Order</button>
+            <button class="export-action" id="export-orders" type="button">Exporter en CSV</button>
+          </header>
+
+          <form class="module-filters" role="search" aria-label="Rechercher des commandes">
+            <div class="filter-field"><label for="orders-search">Numéro de commande ou client</label><input id="orders-search" name="orders-search" type="search" placeholder="Rechercher une commande"></div>
+            <div class="filter-field"><label for="orders-status">Statut de commande</label><select id="orders-status" name="orders-status"><option value="">Tous les statuts</option></select></div>
+            <div class="filter-field"><label for="orders-payment-status">Statut de paiement</label><select id="orders-payment-status" name="orders-payment-status"><option value="">Tous les paiements</option></select></div>
+            <div class="filter-field"><label for="orders-date-from">Date de début</label><input id="orders-date-from" name="orders-date-from" type="date"></div>
+            <div class="filter-field"><label for="orders-date-to">Date de fin</label><input id="orders-date-to" name="orders-date-to" type="date"></div>
+          </form>
+
+          <div class="table-container"><table class="data-table orders-table"><caption>Liste des commandes</caption>
+            <thead><tr><th scope="col" data-sort="order-number">Order Number</th><th scope="col" data-sort="customer">Customer</th><th scope="col" data-sort="employee">Employee</th><th scope="col" data-sort="order-date">Order Date</th><th scope="col" data-sort="total">Total</th><th scope="col" data-sort="payment-status">Payment Status</th><th scope="col" data-sort="order-status">Order Status</th><th scope="col">Actions</th></tr></thead>
+            <tbody id="orders-table-body"><tr class="table-placeholder-row"><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td><button class="table-action" type="button" disabled aria-label="Voir les détails de la commande">Afficher</button></td></tr></tbody>
+          </table></div>
+
+          <nav class="pagination" aria-label="Pagination des commandes">
+            <button type="button" class="pagination-previous" disabled>Previous</button><span>Page <strong id="orders-current-page">—</strong> sur <strong id="orders-total-pages">—</strong></span><button type="button" class="pagination-next" disabled>Next</button>
+            <label for="orders-page-size">Éléments par page</label><select id="orders-page-size" name="orders-page-size"><option value="10">10</option><option value="25">25</option><option value="50">50</option></select>
+          </nav>
+
+          <aside class="detail-placeholder" id="order-detail" aria-labelledby="order-detail-title"><h3 id="order-detail-title">Détails de la commande</h3><p>Le détail de la commande sélectionnée sera affiché ici.</p></aside>
+        </section>
+
+        <section
+          class="module-section create-order-section"
+          id="create-order-section"
+          data-module="create-order"
+          aria-labelledby="create-order-title"
+          hidden
+        >
+          <header class="module-header">
+            <div>
+              <p class="module-context">Nouvelle transaction</p>
+              <h2 id="create-order-title">Create New Order</h2>
+              <p>Créez une nouvelle commande en indiquant le client, les produits et les informations de paiement.</p>
+            </div>
+            <a class="back-action" href="#orders" data-action="back-to-orders">Back to Orders</a>
+          </header>
+
+          <form id="create-order-form" class="create-order-form" action="#" method="post">
+            <fieldset class="order-information-section">
+              <legend>Order Information</legend>
+
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="order-number">Order Number</label>
+                  <input
+                    id="order-number"
+                    name="orderNumber"
+                    type="text"
+                    value=""
+                    placeholder="Generated automatically"
+                    readonly
+                    aria-describedby="order-number-description"
+                  >
+                  <small id="order-number-description">Ce numéro sera attribué automatiquement.</small>
+                </div>
+
+                <div class="form-field">
+                  <label for="order-date">Order Date</label>
+                  <input id="order-date" name="orderDate" type="date" required>
+                </div>
+
+                <div class="form-field">
+                  <label for="order-employee">Employee</label>
+                  <select id="order-employee" name="employeeId">
+                    <option value="">Sélectionner un employé</option>
+                  </select>
+                </div>
+
+                <div class="form-field">
+                  <label for="order-customer">Customer</label>
+                  <select id="order-customer" name="customerId" required>
+                    <option value="">Sélectionner un client</option>
+                  </select>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="order-products-section">
+              <legend>Products</legend>
+
+              <div class="table-container">
+                <table class="data-table order-items-table">
+                  <caption>Produits inclus dans la commande</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Product</th>
+                      <th scope="col">Available Stock</th>
+                      <th scope="col">Unit Price</th>
+                      <th scope="col">Quantity</th>
+                      <th scope="col">Subtotal</th>
+                      <th scope="col">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="order-items-table-body">
+                    <tr class="order-item-row" data-order-item-row>
+                      <td>
+                        <label class="visually-hidden" for="order-item-product-1">Product 1</label>
+                        <select id="order-item-product-1" name="orderItems[0].productId" required>
+                          <option value="">Sélectionner un produit</option>
+                        </select>
+                      </td>
+                      <td>
+                        <span id="order-item-stock-1" aria-label="Stock disponible du produit 1">—</span>
+                      </td>
+                      <td>
+                        <span id="order-item-price-1" aria-label="Prix unitaire du produit 1">—</span>
+                      </td>
+                      <td>
+                        <label class="visually-hidden" for="order-item-quantity-1">Quantity for product 1</label>
+                        <input
+                          id="order-item-quantity-1"
+                          name="orderItems[0].quantity"
+                          type="number"
+                          min="1"
+                          step="1"
+                          value="1"
+                          required
+                        >
+                      </td>
+                      <td>
+                        <span id="order-item-subtotal-1" aria-label="Sous-total du produit 1">—</span>
+                      </td>
+                      <td>
+                        <button
+                          class="remove-order-item"
+                          type="button"
+                          data-action="remove-order-item"
+                          aria-label="Remove product 1"
+                        >Remove</button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <button
+                class="add-product-action"
+                id="add-order-product"
+                type="button"
+                data-action="add-order-product"
+              >Add Product</button>
+            </fieldset>
+
+            <fieldset class="order-summary-section">
+              <legend>Order Summary</legend>
+
+              <dl class="order-summary" aria-label="Résumé financier de la commande">
+                <div>
+                  <dt>Subtotal</dt>
+                  <dd id="order-subtotal">0</dd>
+                </div>
+                <div>
+                  <dt>Discount</dt>
+                  <dd id="order-discount">0</dd>
+                </div>
+                <div>
+                  <dt>Tax</dt>
+                  <dd id="order-tax">0</dd>
+                </div>
+                <div class="grand-total-row">
+                  <dt>Grand Total — final amount payable</dt>
+                  <dd id="order-grand-total">0</dd>
+                </div>
+              </dl>
+            </fieldset>
+
+            <fieldset class="payment-information-section">
+              <legend>Payment Information</legend>
+
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="order-payment-status">Payment Status</label>
+                  <select id="order-payment-status" name="paymentStatus">
+                    <option value="pending">Pending</option>
+                    <option value="paid">Paid</option>
+                    <option value="partially-paid">Partially Paid</option>
+                  </select>
+                </div>
+
+                <div class="form-field">
+                  <label for="order-payment-method">Payment Method</label>
+                  <select id="order-payment-method" name="paymentMethod">
+                    <option value="">Sélectionner un mode de paiement</option>
+                    <option value="cash">Cash</option>
+                    <option value="bank-transfer">Bank Transfer</option>
+                    <option value="card">Card</option>
+                  </select>
+                </div>
+
+                <div class="form-field">
+                  <label for="order-payment-reference">Payment Reference</label>
+                  <input
+                    id="order-payment-reference"
+                    name="paymentReference"
+                    type="text"
+                    placeholder="Référence facultative"
+                  >
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="additional-information-section">
+              <legend>Additional Information</legend>
+
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="order-notes">Notes</label>
+                  <textarea id="order-notes" name="notes" rows="4" placeholder="Notes concernant la commande"></textarea>
+                </div>
+
+                <div class="form-field">
+                  <label for="order-instructions">Internal Order Instructions</label>
+                  <textarea
+                    id="order-instructions"
+                    name="internalInstructions"
+                    rows="4"
+                    placeholder="Instructions internes facultatives"
+                  ></textarea>
+                </div>
+              </div>
+            </fieldset>
+
+            <div class="form-actions">
+              <button
+                class="cancel-action"
+                id="cancel-create-order"
+                type="button"
+                data-action="cancel-create-order"
+                data-target="orders"
+              >Cancel</button>
+              <button class="primary-action submit-order-action" type="submit">Create Order</button>
+            </div>
+          </form>
+        </section>
+      </main>
+
+      <footer class="user-footer">
+        <p>
+          <span class="footer-brand">BizFlow</span>
+          <span class="footer-copyright">© 2026 BizFlow. Tous droits réservés.</span>
+        </p>
+      </footer>
+    </div>
+  </div>
+</body>
+</html>
