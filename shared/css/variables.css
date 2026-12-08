@@ -1,0 +1,35 @@
+:root {
+  --color-primary-teal: #0f766e;
+  --color-accent-teal: #14b8a6;
+  --color-dark-teal: #134e4a;
+
+  --color-white: #ffffff;
+  --color-main-background: #f8fafc;
+  --color-secondary-surface: #f1f5f9;
+
+  --color-text-main: #1e293b;
+  --color-text-secondary: #64748b;
+
+  --color-border: #e2e8f0;
+
+  --color-success: #16a34a;
+  --color-warning: #d97706;
+  --color-danger: #dc2626;
+  --color-info: #0284c7;
+
+  --sidebar-width: 260px;
+  --navbar-height: 72px;
+  --radius-card: 12px;
+  --radius-button: 8px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --shadow-subtle: 0 1px 3px rgb(15 23 42 / 8%);
+  --shadow-card: 0 4px 12px rgb(15 23 42 / 6%);
+}
