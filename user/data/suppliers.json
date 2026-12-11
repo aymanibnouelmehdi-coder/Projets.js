@@ -1,0 +1,7 @@
+[
+  {"id":"SUP-001","companyName":"Atlas Office Supplies","contactName":"Karim Rahali","email":"k.rahali@atlasoffice.ma","phone":"+212 522 11 22 33","address":"10 Route de Médiouna","city":"Casablanca","category":"Bureau","status":"active"},
+  {"id":"SUP-002","companyName":"Techno Maroc","contactName":"Inès Benjelloun","email":"ines@technomaroc.ma","phone":"+212 537 22 33 44","address":"28 Avenue Fal Ould Omar","city":"Rabat","category":"Technologie","status":"active"},
+  {"id":"SUP-003","companyName":"Mobilier Maghreb","contactName":"Rachid Fassi","email":"r.fassi@mobiliermaghreb.ma","phone":"+212 535 33 44 55","address":"16 Zone Artisanale","city":"Fès","category":"Mobilier","status":"active"},
+  {"id":"SUP-004","companyName":"PrintPlus Maroc","contactName":"Meryem Louali","email":"m.louali@printplus.ma","phone":"+212 524 44 55 66","address":"7 Boulevard Sidi Othmane","city":"Casablanca","category":"Impression","status":"inactive"},
+  {"id":"SUP-005","companyName":"SafeStock Distribution","contactName":"Adil Sefrioui","email":"a.sefrioui@safestock.ma","phone":"+212 538 55 66 77","address":"33 Zone Industrielle","city":"Tanger","category":"Consommables","status":"active"}
+]

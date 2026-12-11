@@ -1,0 +1,7 @@
+[
+  {"id":"EMP-001","firstName":"Aya","lastName":"Bouazza","email":"aya.bouazza@bizflow.ma","phone":"+212 661 10 11 12","position":"Responsable commerciale","department":"Ventes","salary":8500,"hireDate":"2024-02-12","status":"active"},
+  {"id":"EMP-002","firstName":"Walid","lastName":"Amrani","email":"walid.amrani@bizflow.ma","phone":"+212 661 20 21 22","position":"Conseiller commercial","department":"Ventes","salary":6200,"hireDate":"2024-05-20","status":"active"},
+  {"id":"EMP-003","firstName":"Ghita","lastName":"El Mansouri","email":"ghita.mansouri@bizflow.ma","phone":"+212 661 30 31 32","position":"Gestionnaire de stock","department":"Logistique","salary":6800,"hireDate":"2023-11-06","status":"active"},
+  {"id":"EMP-004","firstName":"Samir","lastName":"Khaldi","email":"samir.khaldi@bizflow.ma","phone":"+212 661 40 41 42","position":"Responsable achats","department":"Achats","salary":9000,"hireDate":"2023-03-15","status":"active"},
+  {"id":"EMP-005","firstName":"Hajar","lastName":"Lahrichi","email":"hajar.lahrichi@bizflow.ma","phone":"+212 661 50 51 52","position":"Assistante administrative","department":"Administration","salary":5900,"hireDate":"2025-01-09","status":"inactive"}
+]

@@ -1,0 +1,12 @@
+[
+  {"id":"PRD-001","name":"Ordinateur portable ProBook","sku":"TEC-PB-14","category":"Électronique","description":"Ordinateur portable professionnel 14 pouces","price":7999,"stock":18,"minStock":5,"supplierId":"SUP-002","createdAt":"2026-01-10T09:00:00Z"},
+  {"id":"PRD-002","name":"Écran 24 pouces Full HD","sku":"TEC-MON-24","category":"Électronique","description":"Écran professionnel Full HD avec pied réglable","price":1899,"stock":12,"minStock":4,"supplierId":"SUP-002","createdAt":"2026-01-12T09:30:00Z"},
+  {"id":"PRD-003","name":"Imprimante laser couleur","sku":"IMP-LAS-COL","category":"Impression","description":"Imprimante laser couleur pour bureaux","price":3200,"stock":6,"minStock":2,"supplierId":"SUP-004","createdAt":"2026-01-18T10:00:00Z"},
+  {"id":"PRD-004","name":"Chaise ergonomique","sku":"MOB-CHR-ERG","category":"Mobilier","description":"Chaise de bureau ergonomique avec appui lombaire","price":1450,"stock":9,"minStock":3,"supplierId":"SUP-003","createdAt":"2026-02-01T11:00:00Z"},
+  {"id":"PRD-005","name":"Bureau ajustable","sku":"MOB-DES-AJT","category":"Mobilier","description":"Bureau réglable en hauteur pour poste professionnel","price":4200,"stock":4,"minStock":2,"supplierId":"SUP-003","createdAt":"2026-02-05T11:30:00Z"},
+  {"id":"PRD-006","name":"Cartouches encre noire","sku":"CON-INK-BLK","category":"Consommables","description":"Lot de cartouches compatibles pour impression","price":490,"stock":25,"minStock":8,"supplierId":"SUP-005","createdAt":"2026-02-20T08:30:00Z"},
+  {"id":"PRD-007","name":"Bloc-notes premium","sku":"BUR-NOT-PRM","category":"Bureau","description":"Bloc-notes format A4 avec couverture rigide","price":75,"stock":40,"minStock":10,"supplierId":"SUP-001","createdAt":"2026-03-01T09:15:00Z"},
+  {"id":"PRD-008","name":"Disque SSD 1 To","sku":"TEC-SSD-1T","category":"Électronique","description":"Disque SSD haute performance de 1 To","price":1250,"stock":3,"minStock":5,"supplierId":"SUP-002","createdAt":"2026-03-15T10:45:00Z"},
+  {"id":"PRD-009","name":"Sacoche professionnelle","sku":"ACC-BAG-PRO","category":"Accessoires","description":"Sacoche renforcée pour ordinateur portable","price":350,"stock":14,"minStock":4,"supplierId":"SUP-001","createdAt":"2026-04-02T13:20:00Z"},
+  {"id":"PRD-010","name":"Clavier mécanique","sku":"TEC-KBD-MEC","category":"Électronique","description":"Clavier mécanique silencieux avec rétroéclairage","price":680,"stock":7,"minStock":3,"supplierId":"SUP-002","createdAt":"2026-04-20T14:10:00Z"}
+]

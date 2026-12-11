@@ -1,0 +1,12 @@
+[
+  {"id":"CUS-001","firstName":"Amine","lastName":"Benali","email":"amine.benali@example.ma","phone":"+212 600 10 20 30","company":"Atlas Conseil","address":"12 Rue Atlas","city":"Casablanca","createdAt":"2026-01-08T09:00:00Z"},
+  {"id":"CUS-002","firstName":"Sara","lastName":"El Idrissi","email":"sara.idrissi@example.ma","phone":"+212 600 20 30 40","company":"Maghreb Retail","address":"45 Avenue Hassan II","city":"Rabat","createdAt":"2026-01-15T10:30:00Z"},
+  {"id":"CUS-003","firstName":"Youssef","lastName":"Alami","email":"youssef.alami@example.ma","phone":"+212 600 30 40 50","company":"Alami Distribution","address":"8 Boulevard Zerktouni","city":"Marrakech","createdAt":"2026-02-03T11:15:00Z"},
+  {"id":"CUS-004","firstName":"Nadia","lastName":"Chraibi","email":"nadia.chraibi@example.ma","phone":"+212 600 40 50 60","company":"Chraibi Services","address":"22 Rue des Orangers","city":"Fès","createdAt":"2026-02-18T08:45:00Z"},
+  {"id":"CUS-005","firstName":"Omar","lastName":"Tazi","email":"omar.tazi@example.ma","phone":"+212 600 50 60 70","company":"Tazi Industries","address":"17 Zone Industrielle","city":"Tanger","createdAt":"2026-03-02T14:20:00Z"},
+  {"id":"CUS-006","firstName":"Laila","lastName":"Mansouri","email":"laila.mansouri@example.ma","phone":"+212 600 60 70 80","company":"Sahara Commerce","address":"31 Avenue Mohammed V","city":"Agadir","createdAt":"2026-03-19T09:10:00Z"},
+  {"id":"CUS-007","firstName":"Hassan","lastName":"Kabbaj","email":"hassan.kabbaj@example.ma","phone":"+212 600 70 80 90","company":"Kabbaj & Associés","address":"6 Rue Moulay Ismail","city":"Meknès","createdAt":"2026-04-07T13:00:00Z"},
+  {"id":"CUS-008","firstName":"Imane","lastName":"Saidi","email":"imane.saidi@example.ma","phone":"+212 600 80 90 10","company":"Saidi Technologie","address":"14 Quartier des Affaires","city":"Casablanca","createdAt":"2026-04-24T10:40:00Z"},
+  {"id":"CUS-009","firstName":"Mehdi","lastName":"Naciri","email":"mehdi.naciri@example.ma","phone":"+212 600 90 10 20","company":"Naciri Logistique","address":"19 Route de l'Aéroport","city":"Oujda","createdAt":"2026-05-11T15:30:00Z"},
+  {"id":"CUS-010","firstName":"Salma","lastName":"Bennani","email":"salma.bennani@example.ma","phone":"+212 601 10 20 30","company":"Bennani Habitat","address":"25 Avenue Al Qods","city":"Tétouan","createdAt":"2026-06-01T12:00:00Z"}
+]
