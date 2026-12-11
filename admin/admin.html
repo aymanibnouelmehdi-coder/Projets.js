@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BizFlow Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Bootstrap: CSS only (all behaviour is vanilla JS) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- BizFlow Design System (shared with the User space) -->
+  <link rel="stylesheet" href="../shared/css/variables.css">
+  <link rel="stylesheet" href="../shared/css/layout.css">
+  <link rel="stylesheet" href="../shared/css/components.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="app">
+
+  <!-- ============ Sidebar (only navigation — no top navbar) ============ -->
+  <aside class="sidebar" id="sidebar" aria-label="Navigation principale">
+    <div class="sidebar__brand">
+      <div class="brand-logo" data-icon="logo"></div>
+      <span class="brand-name">BizFlow</span>
+      <span class="role-tag">Admin</span>
+    </div>
+
+    <nav class="sidebar__nav">
+      <span class="sidebar__section">Général</span>
+      <a class="sidebar__link" href="#dashboard" data-route="dashboard" data-icon="dashboard"><span>Tableau de bord</span></a>
+
+      <span class="sidebar__section">Gestion</span>
+      <a class="sidebar__link" href="#customers" data-route="customers" data-icon="customers"><span>Clients</span><span class="sidebar__count" data-count="customers"></span></a>
+      <a class="sidebar__link" href="#products" data-route="products" data-icon="products"><span>Produits</span><span class="sidebar__count" data-count="products"></span></a>
+      <a class="sidebar__link" href="#suppliers" data-route="suppliers" data-icon="suppliers"><span>Fournisseurs</span><span class="sidebar__count" data-count="suppliers"></span></a>
+      <a class="sidebar__link" href="#employees" data-route="employees" data-icon="employees"><span>Employés</span><span class="sidebar__count" data-count="employees"></span></a>
+      <a class="sidebar__link" href="#orders" data-route="orders" data-icon="orders"><span>Commandes</span><span class="sidebar__count" data-count="orders"></span></a>
+
+      <span class="sidebar__section">Système</span>
+      <button type="button" class="sidebar__link" id="reset-data" data-icon="reset"><span>Réinitialiser les données</span></button>
+    </nav>
+
+    <div class="sidebar__footer">
+      <div class="avatar" id="user-avatar"></div>
+      <div class="sidebar__user">
+        <div class="sidebar__user-name" id="user-name"></div>
+        <div class="sidebar__user-role">Administrateur · accès complet</div>
+      </div>
+      <button type="button" class="sidebar__logout" id="logout" title="Se déconnecter" aria-label="Se déconnecter" data-icon="logout"></button>
+    </div>
+  </aside>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <!-- Mobile only: opens the sidebar -->
+  <button type="button" class="btn btn-outline-secondary btn-icon sidebar-toggle bg-white shadow-sm" id="sidebar-toggle"
+          aria-label="Ouvrir le menu" aria-controls="sidebar" aria-expanded="false" data-icon="menu"></button>
+
+  <!-- ============ Content ============ -->
+  <main class="main" id="view" tabindex="-1"></main>
+
+  <!-- Shared core -->
+  <script src="../data/seed.js"></script>
+  <script src="../shared/js/utils.js"></script>
+  <script src="../shared/js/storage.js"></script>
+  <script src="../shared/js/auth.js"></script>
+  <script src="../shared/js/permissions.js"></script>
+  <script src="../shared/js/ui.js"></script>
+  <script src="../shared/js/orders-service.js"></script>
+  <!-- Admin space -->
+  <script src="js/crud.js"></script>
+  <script src="js/customers.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/suppliers.js"></script>
+  <script src="js/employees.js"></script>
+  <script src="js/orders.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

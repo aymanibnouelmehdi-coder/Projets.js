@@ -380,7 +380,7 @@
     }
 
     build();
-    return { refresh };
+    return { refresh, create: () => can('create') && openForm(null) };
   }
 
   BF.crud = { render, fieldHTML, collect, baseValidate, showErrors, isDuplicate };

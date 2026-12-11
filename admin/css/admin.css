@@ -1,0 +1,9 @@
+/* =========================================================
+   BizFlow Admin — space-specific tweaks only.
+   Colors, buttons, tables… come from shared/css (Design System).
+   ========================================================= */
+.main:focus { outline: none; }
+.min-w-0 { min-width: 0; }
+.sidebar__link .icon { width: 18px; height: 18px; }
+#reset-data:hover { background: rgba(220, 38, 38, 0.18); color: #FECACA; }
+.cell-id { white-space: nowrap; }
