@@ -1,0 +1,158 @@
+/* =========================================================
+   BizFlow — Orders business rules (shared by User & Admin)
+   - Stock is checked and reserved when an order is created.
+   - A cancelled order releases its stock.
+   - Editing / deleting an order restores the previous stock first.
+   - The unit price is frozen at order time.
+   The User space calls BF.orders.create(); the Admin space uses
+   create / update / remove. Permissions are checked here.
+   ========================================================= */
+(function () {
+  'use strict';
+  const BF = (window.BF = window.BF || {});
+  const S = () => BF.storage;
+
+  const STATUS = {
+    pending:   { label: 'En attente', tone: 'warning' },
+    completed: { label: 'Livrée',     tone: 'success' },
+    cancelled: { label: 'Annulée',    tone: 'danger' },
+  };
+
+  class ValidationError extends Error {
+    constructor(errors) {
+      super(Object.values(errors)[0] || 'Données invalides.');
+      this.name = 'ValidationError';
+      this.errors = errors;
+    }
+  }
+
+  const reservesStock = (status) => status !== 'cancelled';
+  const round2 = (n) => Math.round(n * 100) / 100;
+
+  /** Merge duplicate product lines, keep positive quantities. */
+  function mergeItems(items) {
+    const map = new Map();
+    (items || []).forEach((it) => {
+      if (!it || !it.productId) return;
+      const q = Number(it.quantity);
+      map.set(it.productId, (map.get(it.productId) || 0) + q);
+    });
+    return [...map].map(([productId, quantity]) => ({ productId, quantity }));
+  }
+
+  /** sign = -1 to take from stock, +1 to give back. Throws if stock would go negative. */
+  function applyStock(items, sign) {
+    items.forEach((it) => {
+      const p = S().get('products', it.productId);
+      if (!p) throw new Error(`Produit introuvable (${it.productId}).`);
+      const next = p.stock + sign * it.quantity;
+      if (next < 0) {
+        throw new ValidationError({ items: `Stock insuffisant pour « ${p.name} » : ${p.stock} disponible(s), ${it.quantity} demandé(s).` });
+      }
+      S().update('products', p.id, { stock: next });
+    });
+  }
+
+  function validate(data) {
+    const e = {};
+    if (!data.customerId || !S().get('customers', data.customerId)) e.customerId = 'Sélectionnez un client.';
+    if (!data.employeeId || !S().get('employees', data.employeeId)) e.employeeId = 'Sélectionnez un employé.';
+    if (!data.date || isNaN(new Date(data.date))) e.date = 'Date invalide.';
+    if (data.status && !STATUS[data.status]) e.status = 'Statut invalide.';
+    const items = data.items || [];
+    if (!items.length) e.items = 'Ajoutez au moins un produit.';
+    else if (items.some((it) => !it.productId)) e.items = 'Chaque ligne doit avoir un produit.';
+    else if (items.some((it) => !Number.isInteger(Number(it.quantity)) || Number(it.quantity) < 1)) e.items = 'Les quantités doivent être des entiers ≥ 1.';
+    return e;
+  }
+
+  function total(items) {
+    return round2((items || []).reduce((sum, it) => sum + it.quantity * it.unitPrice, 0));
+  }
+
+  BF.orders = {
+    STATUS,
+    ValidationError,
+    total,
+    validate,
+
+    /** Stock available for a product, adding back what `order` already reserves (edit mode). */
+    available(productId, order) {
+      const p = S().get('products', productId);
+      if (!p) return 0;
+      let qty = p.stock;
+      if (order && reservesStock(order.status)) {
+        order.items.forEach((it) => { if (it.productId === productId) qty += it.quantity; });
+      }
+      return qty;
+    },
+
+    create(data) {
+      BF.permissions.assert('orders', 'create');
+      // Only roles allowed to update orders may choose a status other than "pending".
+      const status = BF.permissions.can('orders', 'update') && data.status ? data.status : 'pending';
+      const input = { ...data, status, items: mergeItems(data.items) };
+      const errors = validate(input);
+      if (Object.keys(errors).length) throw new ValidationError(errors);
+
+      return S().transaction(() => {
+        const items = input.items.map((it) => ({
+          productId: it.productId,
+          quantity: Number(it.quantity),
+          unitPrice: S().get('products', it.productId).price,
+        }));
+        if (reservesStock(status)) applyStock(items, -1);
+        return S().insert('orders', {
+          customerId: input.customerId,
+          employeeId: input.employeeId,
+          date: input.date,
+          status,
+          notes: (input.notes || '').trim(),
+          items,
+          total: total(items),
+        });
+      });
+    },
+
+    update(id, data) {
+      BF.permissions.assert('orders', 'update');
+      const old = S().get('orders', id);
+      if (!old) throw new Error('Commande introuvable.');
+      const input = { ...data, status: data.status || old.status, items: mergeItems(data.items) };
+      const errors = validate(input);
+      if (Object.keys(errors).length) throw new ValidationError(errors);
+
+      return S().transaction(() => {
+        if (reservesStock(old.status)) applyStock(old.items, +1);
+        const items = input.items.map((it) => {
+          const previous = old.items.find((o) => o.productId === it.productId);
+          return {
+            productId: it.productId,
+            quantity: Number(it.quantity),
+            unitPrice: previous ? previous.unitPrice : S().get('products', it.productId).price,
+          };
+        });
+        if (reservesStock(input.status)) applyStock(items, -1);
+        return S().update('orders', id, {
+          customerId: input.customerId,
+          employeeId: input.employeeId,
+          date: input.date,
+          status: input.status,
+          notes: (input.notes || '').trim(),
+          items,
+          total: total(items),
+        });
+      });
+    },
+
+    remove(id) {
+      BF.permissions.assert('orders', 'delete');
+      const old = S().get('orders', id);
+      if (!old) return false;
+      return S().transaction(() => {
+        if (reservesStock(old.status)) applyStock(old.items, +1);
+        return S().remove('orders', id);
+      });
+    },
+  };
+})();
