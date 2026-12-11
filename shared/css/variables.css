@@ -1,0 +1,70 @@
+/* =========================================================
+   BizFlow — Design System (Teal & White)
+   Shared by the User and Admin spaces.
+   Load order: bootstrap.min.css → variables.css → layout.css → components.css
+   Do NOT redefine colors in a space-specific stylesheet: add tokens here.
+   ========================================================= */
+:root {
+  /* Brand */
+  --color-primary: #0F766E;
+  --color-primary-light: #14B8A6;
+  --color-primary-dark: #134E4A;
+  --color-primary-50: #F0FDFA;   /* teal tint: hover / active backgrounds */
+  --color-primary-100: #CCFBF1;
+
+  /* Backgrounds */
+  --color-white: #FFFFFF;
+  --color-background: #F8FAFC;
+  --color-surface: #FFFFFF;
+
+  /* Text */
+  --color-text: #1E293B;
+  --color-text-muted: #64748B;
+
+  /* Borders */
+  --color-border: #E2E8F0;
+
+  /* Status */
+  --color-success: #16A34A;
+  --color-warning: #D97706;
+  --color-danger: #DC2626;
+  --color-info: #0284C7;
+
+  /* Layout */
+  --sidebar-width: 260px;
+  --navbar-height: 72px;
+
+  /* Design */
+  --radius-card: 12px;
+  --radius-button: 8px;
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.06);
+
+  /* Typography */
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* ---------- Bootstrap 5.3 theme mapping ---------- */
+  --bs-primary: var(--color-primary);
+  --bs-primary-rgb: 15, 118, 110;
+  --bs-success: var(--color-success);
+  --bs-success-rgb: 22, 163, 74;
+  --bs-warning: var(--color-warning);
+  --bs-warning-rgb: 217, 119, 6;
+  --bs-danger: var(--color-danger);
+  --bs-danger-rgb: 220, 38, 38;
+  --bs-info: var(--color-info);
+  --bs-info-rgb: 2, 132, 199;
+
+  --bs-body-font-family: var(--font-sans);
+  --bs-body-font-size: 0.875rem;
+  --bs-body-color: var(--color-text);
+  --bs-body-bg: var(--color-background);
+  --bs-secondary-color: var(--color-text-muted);
+  --bs-border-color: var(--color-border);
+  --bs-border-radius: var(--radius-button);
+  --bs-border-radius-lg: var(--radius-card);
+  --bs-link-color: var(--color-primary);
+  --bs-link-color-rgb: 15, 118, 110;
+  --bs-link-hover-color: var(--color-primary-dark);
+  --bs-link-hover-color-rgb: 19, 78, 74;
+  --bs-focus-ring-color: rgba(20, 184, 166, 0.25);
+}

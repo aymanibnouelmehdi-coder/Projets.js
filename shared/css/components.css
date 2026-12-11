@@ -1,0 +1,162 @@
+/* =========================================================
+   BizFlow — Bootstrap overrides + BizFlow components
+   (Bootstrap provides the base: btn, card, table, form-control,
+   badge, modal, toast, pagination. Here we apply the Teal theme.)
+   ========================================================= */
+
+/* ---------- Buttons ---------- */
+.btn { font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.btn .icon { width: 16px; height: 16px; }
+
+.btn-primary {
+  --bs-btn-bg: var(--color-primary);
+  --bs-btn-border-color: var(--color-primary);
+  --bs-btn-hover-bg: var(--color-primary-dark);
+  --bs-btn-hover-border-color: var(--color-primary-dark);
+  --bs-btn-active-bg: var(--color-primary-dark);
+  --bs-btn-active-border-color: var(--color-primary-dark);
+  --bs-btn-disabled-bg: var(--color-primary);
+  --bs-btn-disabled-border-color: var(--color-primary);
+  --bs-btn-focus-shadow-rgb: 20, 184, 166;
+}
+.btn-outline-secondary {
+  --bs-btn-color: var(--color-text);
+  --bs-btn-bg: var(--color-white);
+  --bs-btn-border-color: var(--color-border);
+  --bs-btn-hover-color: var(--color-primary);
+  --bs-btn-hover-bg: var(--color-primary-50);
+  --bs-btn-hover-border-color: var(--color-primary-light);
+  --bs-btn-active-color: var(--color-primary);
+  --bs-btn-active-bg: var(--color-primary-50);
+  --bs-btn-active-border-color: var(--color-primary-light);
+}
+.btn-icon {
+  width: 32px; height: 32px; padding: 0;
+  color: var(--color-text-muted); background: transparent; border: 0;
+}
+.btn-icon:hover { color: var(--color-primary); background: var(--color-primary-50); }
+.btn-icon.text-danger-hover:hover { color: var(--color-danger); background: #FEE2E2; }
+
+/* ---------- Forms ---------- */
+.form-control, .form-select { border-color: var(--color-border); min-height: 40px; }
+.form-control:focus, .form-select:focus {
+  border-color: var(--color-primary-light);
+  box-shadow: 0 0 0 0.2rem rgba(20, 184, 166, 0.18);
+}
+.form-label { font-weight: 600; font-size: 13px; margin-bottom: 6px; }
+
+/* ---------- Cards ---------- */
+.card {
+  --bs-card-border-color: var(--color-border);
+  --bs-card-border-radius: var(--radius-card);
+  --bs-card-cap-bg: var(--color-white);
+  box-shadow: var(--shadow-card);
+}
+.card-title { font-size: 15px; font-weight: 600; margin: 0; }
+
+/* ---------- KPI ---------- */
+.kpi { display: flex; gap: 16px; align-items: flex-start; padding: 20px; height: 100%; }
+.kpi__icon {
+  width: 44px; height: 44px; flex: none;
+  display: grid; place-items: center;
+  border-radius: 10px;
+  background: var(--color-primary-50); color: var(--color-primary);
+}
+.kpi__icon .icon { width: 22px; height: 22px; }
+.kpi__label { margin: 0; font-size: 13px; color: var(--color-text-muted); }
+.kpi__value { margin: 2px 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.kpi__meta { margin: 0; font-size: 12px; color: var(--color-text-muted); }
+
+/* ---------- Badges (soft status pills) ---------- */
+.badge-soft { font-weight: 600; padding: 0.35em 0.75em; border-radius: 999px; }
+.badge-soft.success { background: #DCFCE7; color: #15803D; }
+.badge-soft.warning { background: #FEF3C7; color: #B45309; }
+.badge-soft.danger  { background: #FEE2E2; color: #B91C1C; }
+.badge-soft.info    { background: #E0F2FE; color: #0369A1; }
+.badge-soft.primary { background: var(--color-primary-50); color: var(--color-primary); }
+.badge-soft.neutral { background: #F1F5F9; color: var(--color-text-muted); }
+
+/* ---------- Tables ---------- */
+.table {
+  --bs-table-hover-bg: var(--color-primary-50);
+  --bs-table-border-color: var(--color-border);
+  margin: 0;
+}
+.table > :not(caption) > * > * { padding: 12px 16px; }
+.table thead th {
+  font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+  color: var(--color-text-muted); background: var(--color-background); white-space: nowrap;
+}
+.table th.sortable { cursor: pointer; user-select: none; }
+.table th.sortable:hover { color: var(--color-primary); }
+.sort-indicator { color: var(--color-primary); margin-left: 4px; }
+.table tbody tr:last-child td { border-bottom: 0; }
+.cell-main { font-weight: 600; }
+.cell-sub { font-size: 12px; color: var(--color-text-muted); }
+.cell-id { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--color-text-muted); }
+.actions-col { width: 1%; white-space: nowrap; text-align: right; }
+
+/* ---------- Toolbar ---------- */
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 16px; border-bottom: 1px solid var(--color-border); }
+.toolbar .search { position: relative; flex: 1 1 240px; max-width: 340px; }
+.toolbar .search .icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--color-text-muted); pointer-events: none; }
+.toolbar .search .form-control { padding-left: 36px; }
+.toolbar .form-select { width: auto; min-width: 160px; }
+
+/* ---------- Pagination ---------- */
+.pagination {
+  --bs-pagination-color: var(--color-text);
+  --bs-pagination-hover-color: var(--color-primary);
+  --bs-pagination-hover-bg: var(--color-primary-50);
+  --bs-pagination-focus-color: var(--color-primary);
+  --bs-pagination-focus-box-shadow: 0 0 0 0.2rem rgba(20, 184, 166, 0.2);
+  --bs-pagination-active-bg: var(--color-primary);
+  --bs-pagination-active-border-color: var(--color-primary);
+  --bs-pagination-border-color: var(--color-border);
+  margin: 0;
+}
+
+/* ---------- Modal (driven by vanilla JS, no bootstrap.js) ---------- */
+.modal.d-block { background: rgba(15, 23, 42, 0.5); animation: bf-fade 0.15s ease; }
+.modal-content { border: 0; border-radius: var(--radius-card); }
+.modal-title { font-weight: 700; font-size: 17px; }
+.modal-footer { background: var(--color-background); border-radius: 0 0 var(--radius-card) var(--radius-card); }
+@keyframes bf-fade { from { opacity: 0; } }
+
+/* ---------- Toasts ---------- */
+.toast-container { z-index: 1090; }
+.toast { border: 0; border-left: 4px solid var(--color-success); }
+.toast.danger { border-left-color: var(--color-danger); }
+.toast.warning { border-left-color: var(--color-warning); }
+.toast.info { border-left-color: var(--color-info); }
+
+/* ---------- Details list ---------- */
+.details dt { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-text-muted); }
+.details dd { font-weight: 500; margin-bottom: 14px; word-break: break-word; }
+
+/* ---------- Charts (SVG) ---------- */
+.chart { width: 100%; height: auto; display: block; overflow: visible; }
+.chart text { font-family: var(--font-sans); font-size: 11px; fill: var(--color-text-muted); }
+.chart .grid { stroke: var(--color-border); stroke-width: 1; }
+.chart .bar { fill: var(--color-primary); transition: fill 0.15s; }
+.chart .bar-hit:hover + .bar, .chart .bar:hover { fill: var(--color-primary-light); }
+.chart-tooltip {
+  position: fixed; z-index: 1080; pointer-events: none;
+  padding: 6px 10px; border-radius: 6px;
+  background: var(--color-text); color: var(--color-white);
+  font-size: 12px; white-space: nowrap; box-shadow: var(--shadow-card);
+}
+.hbar { height: 10px; border-radius: 999px; background: #F1F5F9; overflow: hidden; }
+.hbar > span { display: block; height: 100%; border-radius: 999px; background: var(--color-primary); }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+
+/* ---------- Login ---------- */
+.auth-page {
+  min-height: 100vh; display: grid; place-items: center; padding: 24px;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(20, 184, 166, 0.16), transparent 40%),
+    radial-gradient(circle at 85% 80%, rgba(15, 118, 110, 0.14), transparent 45%),
+    var(--color-background);
+}
+.auth-card { width: 100%; max-width: 400px; }
+.auth-demo code { padding: 1px 6px; border-radius: 4px; background: var(--color-primary-50); color: var(--color-primary); }
