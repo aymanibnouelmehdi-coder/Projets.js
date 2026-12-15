@@ -3,6 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    try {
+      if (window.localStorage.getItem("bizflow_user_theme") === "dark") {
+        document.documentElement.dataset.theme = "dark";
+      }
+    } catch { /* Theme preference is optional when storage is unavailable. */ }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -80,6 +87,11 @@
               <option value="ar">العربية</option>
             </select>
           </div>
+
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Activer le mode sombre" title="Activer le mode sombre" aria-pressed="false">
+            <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.6 8.6 0 1 0 20.2 15.1Z"/><path d="M16 3v4M14 5h4"/></svg>
+            <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg>
+          </button>
 
           <section class="navbar-profile" aria-label="Informations du profil utilisateur">
             <span class="navbar-profile-avatar" aria-hidden="true"></span>
@@ -478,7 +490,7 @@
 
           <form class="module-filters toolbar" role="search" aria-label="Rechercher des fournisseurs">
             <div class="filter-field">
-              <label for="suppliers-search">Entreprise, contact, e-mail, téléphone, ville, catégorie ou adresse</label>
+              <label for="suppliers-search">Rechercher un fournisseur</label>
               <div class="supplier-search-controls">
                 <input id="suppliers-search" name="suppliers-search" type="search" placeholder="Rechercher un fournisseur">
                 <button class="filter-reset-action btn btn-outline-secondary" id="suppliers-clear-search" type="button" aria-label="Effacer la recherche fournisseur">Effacer</button>

@@ -49,7 +49,8 @@ test("translation dictionaries have identical key coverage", () => {
 test("visible workspace copy is covered by all three dictionaries", () => {
   const html = readFileSync(new URL("../../user.html", import.meta.url), "utf8");
   const excluded = new Set(["C", "P", "F", "O", "R", "!", "العربية", "English", "BizFlow", "Admin :", "User :"]);
-  const copy = [...html.matchAll(/>([^<>]+)</g)].map((match) => match[1]
+  const visibleHtml = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+  const copy = [...visibleHtml.matchAll(/>([^<>]+)</g)].map((match) => match[1]
     .replace(/&amp;/g, "&").replace(/&copy;/g, "©").replace(/&#39;|&apos;/g, "'")
     .replace(/\s+/g, " ").trim()).filter((value) => value && /[\p{L}]/u.test(value) && !excluded.has(value));
   const missing = [...new Set(copy)].filter((value) => !Object.hasOwn(translations.fr, value)

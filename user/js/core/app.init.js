@@ -9,6 +9,7 @@ import { initializeSuppliersModule } from "../modules/suppliers.js";
 import { initializeOrdersModule } from "../modules/orders.js";
 import { initializeSharedInteractions } from "../modules/interactions.js";
 import { initializeI18n, t } from "../i18n/i18n.js";
+import { initializeThemeToggle } from "../modules/theme-toggle.js";
 
 let initializationPromise = null;
 
@@ -35,6 +36,7 @@ async function initializeUserAppOnce() {
   }
 
   initializeI18n();
+  initializeThemeToggle();
   const profileNames = document.querySelectorAll(".user-profile-name, .navbar-profile-name");
   const profileRoles = document.querySelectorAll(".user-profile-role, .navbar-profile-role");
   profileNames.forEach((element) => {
