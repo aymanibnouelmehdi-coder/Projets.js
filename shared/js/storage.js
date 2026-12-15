@@ -10,7 +10,9 @@
 
   const KEY = 'bizflow_db_v1';
   const PREFIX = { customers: 'CUS', products: 'PRD', suppliers: 'SUP', employees: 'EMP', orders: 'ORD' };
-  const clone = (o) => JSON.parse(JSON.stringify(o));
+  // Shared data is persisted as JSON; clone at API boundaries using the same
+  // value semantics as persistence, while preserving absent optional values.
+  const clone = (o) => o === undefined ? undefined : JSON.parse(JSON.stringify(o));
 
   let db = null;
   let malformedSharedDatabase = false;
@@ -201,33 +203,180 @@
     return load()[entity];
   }
 
+  function userSession() {
+    const session = BF.auth?.current?.();
+    return session?.role === 'user' ? session : null;
+  }
+
+  function currentSession() {
+    return BF.auth?.current?.() || null;
+  }
+
+  function assertAction(entity, action) {
+    if (!BF.permissions) throw new Error('Permission policy unavailable.');
+    BF.permissions.assert(entity, action);
+  }
+
+  function denyDirectUserOrderWrite() {
+    const session = currentSession();
+    if (session?.role === 'user') {
+      throw new BF.permissions.PermissionError('orders', 'create directly');
+    }
+  }
+
+  function createValidatedUserOrder(draft) {
+    const session = currentSession();
+    if (!session || session.role !== 'user' || !BF.permissions?.can('orders', 'create', session.role)) {
+      return { success: false, record: null, error: 'PERMISSION_DENIED' };
+    }
+    if (!session.employeeId || draft?.employeeId !== session.employeeId) {
+      return { success: false, record: null, error: session.employeeId ? 'EMPLOYEE_ID_MISMATCH' : 'EMPLOYEE_ID_UNAVAILABLE' };
+    }
+    if (!draft || typeof draft !== 'object' || !Array.isArray(draft.items) || draft.items.length === 0) {
+      return { success: false, record: null, error: 'INVALID_ORDER' };
+    }
+    if (!list('customers').some((customer) => customer.id === draft.customerId)) {
+      return { success: false, record: null, error: 'INVALID_CUSTOMER' };
+    }
+
+    const employeeMatches = list('employees').filter((employee) => employee.id === session.employeeId);
+    if (employeeMatches.length === 0) return { success: false, record: null, error: 'EMPLOYEE_NOT_FOUND' };
+    if (employeeMatches.length > 1) return { success: false, record: null, error: 'AMBIGUOUS_EMPLOYEE_ID' };
+
+    const orderDate = draft.orderDate || new Date().toISOString();
+    if (Number.isNaN(Date.parse(orderDate))) return { success: false, record: null, error: 'INVALID_DATE' };
+    const paymentStatuses = ['pending', 'paid', 'partially-paid'];
+    const paymentStatus = draft.paymentStatus || 'pending';
+    if (!paymentStatuses.includes(paymentStatus)) return { success: false, record: null, error: 'INVALID_PAYMENT_STATUS' };
+
+    const products = list('products');
+    const quantities = new Map();
+    const items = [];
+    for (const item of draft.items) {
+      const product = products.find((candidate) => candidate.id === item?.productId);
+      if (!product) return { success: false, record: null, error: 'INVALID_PRODUCT' };
+      const quantity = Number(item.quantity);
+      if (!Number.isInteger(quantity) || quantity < 1) {
+        return { success: false, record: null, error: 'INVALID_QUANTITY' };
+      }
+      quantities.set(product.id, (quantities.get(product.id) || 0) + quantity);
+      const unitPrice = Number(product.price);
+      if (!Number.isFinite(unitPrice) || unitPrice < 0) {
+        return { success: false, record: null, error: 'INVALID_PRODUCT_PRICE' };
+      }
+      items.push({
+        productId: product.id,
+        productName: product.name,
+        quantity,
+        unitPrice,
+        subtotal: quantity * unitPrice,
+      });
+    }
+    for (const [productId, quantity] of quantities) {
+      const product = products.find((candidate) => candidate.id === productId);
+      if (!Number.isInteger(Number(product.stock)) || Number(product.stock) < quantity) {
+        return { success: false, record: null, error: 'INSUFFICIENT_STOCK' };
+      }
+    }
+
+    const total = Math.round(items.reduce((sum, item) => sum + item.subtotal, 0) * 100) / 100;
+    const orderNumber = String(draft.orderNumber || '');
+    const orderId = String(draft.id || '');
+    if (!orderNumber || !orderId
+      || list('orders').some((order) => order.id === orderId || order.orderNumber === orderNumber)) {
+      return { success: false, record: null, error: 'DUPLICATE_OR_MISSING_ORDER_ID' };
+    }
+
+    const record = {
+      id: orderId,
+      orderNumber,
+      customerId: draft.customerId,
+      employeeId: session.employeeId,
+      items,
+      orderDate,
+      status: 'pending',
+      paymentStatus,
+      total,
+      notes: typeof draft.notes === 'string' ? draft.notes : '',
+    };
+
+    if (malformedSharedDatabase) return { success: false, record: null, error: 'MalformedSharedDatabasePreserved' };
+    const snapshot = clone(load());
+    try {
+      for (const [productId, quantity] of quantities) {
+        const product = products.find((candidate) => candidate.id === productId);
+        product.stock = Number(product.stock) - quantity;
+      }
+      list('orders').push(record);
+      persist();
+      return { success: true, record: clone(record), error: null };
+    } catch (error) {
+      db = snapshot;
+      return { success: false, record: null, error: 'STORAGE_WRITE_ERROR' };
+    }
+  }
+
   BF.storage = {
     ENTITIES: Object.keys(PREFIX),
 
-    migrateLegacyUserData,
+    migrateLegacyUserData() {
+      Object.keys(PREFIX).forEach((entity) => assertAction(entity, 'update'));
+      return migrateLegacyUserData();
+    },
 
-    /** Returns a shallow copy of the list (mutate only through insert/update/remove). */
-    all(entity) { return list(entity).slice(); },
+    /** Returns detached JSON-compatible records (mutate only through insert/update/remove). */
+    all(entity) {
+      assertAction(entity, 'read');
+      return list(entity).map(clone);
+    },
 
-    get(entity, id) { return list(entity).find((r) => r.id === id) || null; },
+    get(entity, id) {
+      const result = this.findByIdResult(entity, id);
+      return result.success ? result.record : null;
+    },
+
+    /** Targeted lookup that never returns an employee list to User accounts. */
+    findByIdResult(entity, id) {
+      const session = userSession();
+      if (entity === 'employees' && session) {
+        if (!session.employeeId) return { success: false, record: null, error: 'EMPLOYEE_ID_UNAVAILABLE' };
+        if (id !== session.employeeId) return { success: false, record: null, error: 'PERMISSION_DENIED' };
+        const matches = list(entity).filter((record) => record.id === id);
+        if (matches.length > 1) return { success: false, record: null, error: 'AMBIGUOUS_EMPLOYEE_ID' };
+        if (matches.length === 0) return { success: false, record: null, error: 'EMPLOYEE_NOT_FOUND' };
+        if (!BF.permissions.canAccess(entity, 'read', matches[0], session)) {
+          return { success: false, record: null, error: 'PERMISSION_DENIED' };
+        }
+        return { success: true, record: clone(matches[0]), error: null };
+      }
+      assertAction(entity, 'read');
+      const matches = list(entity).filter((record) => record.id === id);
+      if (matches.length > 1) return { success: false, record: null, error: 'AMBIGUOUS_ID' };
+      if (matches.length === 0) return { success: false, record: null, error: 'RecordNotFound' };
+      return { success: true, record: clone(matches[0]), error: null };
+    },
 
     insert(entity, data) {
-      const record = { ...data, id: nextId(entity), createdAt: new Date().toISOString() };
+      assertAction(entity, 'create');
+      denyDirectUserOrderWrite();
+      const record = { ...clone(data), id: nextId(entity), createdAt: new Date().toISOString() };
       list(entity).push(record);
       persist();
-      return record;
+      return clone(record);
     },
 
     update(entity, id, patch) {
+      assertAction(entity, 'update');
       const items = list(entity);
       const i = items.findIndex((r) => r.id === id);
       if (i < 0) throw new Error('Enregistrement introuvable.');
-      items[i] = { ...items[i], ...patch, id, updatedAt: new Date().toISOString() };
+      items[i] = { ...clone(items[i]), ...clone(patch), id, updatedAt: new Date().toISOString() };
       persist();
-      return items[i];
+      return clone(items[i]);
     },
 
     remove(entity, id) {
+      assertAction(entity, 'delete');
       const items = list(entity);
       const i = items.findIndex((r) => r.id === id);
       if (i < 0) return false;
@@ -238,6 +387,10 @@
 
     /** Run several writes atomically: if fn throws, everything is rolled back. */
     transaction(fn) {
+      if (userSession()) {
+        throw new BF.permissions.PermissionError('storage', 'transaction');
+      }
+      Object.keys(PREFIX).forEach((entity) => assertAction(entity, 'update'));
       const snapshot = clone(load());
       try {
         return fn();
@@ -249,15 +402,22 @@
     },
 
     /** Restore the demo dataset. */
-    reset() { db = seed(); persist(); },
+    reset() {
+      Object.keys(PREFIX).forEach((entity) => assertAction(entity, 'update'));
+      db = seed();
+      persist();
+    },
 
     replace(entity, records) {
+      assertAction(entity, 'update');
       if (!PREFIX[entity]) throw new Error(`Entité inconnue : ${entity}`);
       if (!Array.isArray(records)) throw new Error('Dataset invalide : tableau attendu.');
-      db[entity] = records;
+      db[entity] = clone(records);
       persist();
-      return records;
+      return clone(db[entity]);
     },
+
+    createValidatedUserOrder,
   };
 
   load();

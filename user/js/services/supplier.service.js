@@ -1,5 +1,6 @@
 import { create, update, remove } from "./crud.service.js";
 import { getAllRecords } from "./data.service.js";
+import { requirePermission } from "./permission.service.js";
 import {
   validateRequired,
   validateEmail,
@@ -34,7 +35,21 @@ function validateSupplier(supplier, suppliers, excludedId = null) {
   return { valid: Object.keys(errors).length === 0, errors };
 }
 
+export function getSuppliers() {
+  const permission = requirePermission("suppliers", "view");
+  if (!permission.allowed) {
+    return { success: false, records: [], error: permission.error, message: permission.message };
+  }
+  const result = getAllRecords("suppliers");
+  if (!result.success) {
+    return { success: false, records: [], error: result.error, message: "Impossible de lire les fournisseurs." };
+  }
+  return { success: true, records: result.records, error: null, message: null };
+}
+
 export function createSupplier(supplierData) {
+  const permission = requirePermission("suppliers", "create");
+  if (!permission.allowed) return { success: false, error: permission.error, message: permission.message };
   const suppliers = getAllRecords("suppliers");
   if (!suppliers.success) {
     return { success: false, error: suppliers.error, message: "Impossible de lire les fournisseurs." };
@@ -52,6 +67,8 @@ export function createSupplier(supplierData) {
 }
 
 export function updateSupplier(id, changes) {
+  const permission = requirePermission("suppliers", "update");
+  if (!permission.allowed) return { success: false, error: permission.error, message: permission.message };
   const suppliers = getAllRecords("suppliers");
   if (!suppliers.success) {
     return { success: false, error: suppliers.error, message: "Impossible de lire les fournisseurs." };
@@ -75,6 +92,8 @@ export function updateSupplier(id, changes) {
 }
 
 export function deleteSupplier(id) {
+  const permission = requirePermission("suppliers", "delete");
+  if (!permission.allowed) return { success: false, error: permission.error, message: permission.message };
   const products = getAllRecords("products");
   if (!products.success) {
     return { success: false, error: products.error, message: "Impossible de vérifier les produits." };

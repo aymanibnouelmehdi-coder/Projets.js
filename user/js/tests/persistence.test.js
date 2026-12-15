@@ -1,4 +1,5 @@
 const storageMap = new Map();
+const originalSharedStorage = window.BF?.storage ?? null;
 
 window.localStorage = {
   getItem(key) {
@@ -11,6 +12,8 @@ window.localStorage = {
     storageMap.delete(key);
   },
 };
+globalThis.localStorage = window.localStorage;
+if (window.BF) window.BF.storage = null;
 
 const {
   initializeUserData,
@@ -26,8 +29,16 @@ function assert(condition, message) {
   }
 }
 
-async function runPersistenceTests() {
+export async function runPersistenceTests() {
   storageMap.clear();
+  const loginAt = new Date().toISOString();
+  window.localStorage.setItem("bizflow_session", JSON.stringify({
+    username: "admin",
+    role: "admin",
+    name: "Administrateur",
+    loginAt,
+    expiresAt: new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString(),
+  }));
   let report = await initializeUserData();
   assert(report.initialized.length === 5, "First launch must initialize five entities");
 
@@ -72,6 +83,8 @@ async function runPersistenceTests() {
   });
 }
 
-runPersistenceTests().catch((error) => {
-  console.error("[BizFlow] Persistence test suite failed.", error);
-});
+try {
+  await runPersistenceTests();
+} finally {
+  if (window.BF) window.BF.storage = originalSharedStorage;
+}

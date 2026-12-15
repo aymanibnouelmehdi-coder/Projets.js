@@ -4,8 +4,9 @@
    - A cancelled order releases its stock.
    - Editing / deleting an order restores the previous stock first.
    - The unit price is frozen at order time.
-   The User space calls BF.orders.create(); the Admin space uses
-   create / update / remove. Permissions are checked here.
+   The User service calls the validated storage order operation;
+   Admin uses create / update / remove here. Permissions are checked
+   in the shared policy and storage API.
    ========================================================= */
 (function () {
   'use strict';

@@ -1,4 +1,5 @@
 import { getAllRecords, getRecordById, saveDataset } from "./data.service.js";
+import { getCurrentSession } from "./auth.service.js";
 import { requirePermission } from "./permission.service.js";
 
 const allowedEntities = new Set(["customers", "products", "suppliers", "employees", "orders"]);
@@ -83,6 +84,9 @@ export function create(entityName, data) {
   const permission = requirePermission(entityName, "create");
   if (!permission.allowed) {
     return resultError(permission.error, permission.message);
+  }
+  if (entityName === "orders" && getCurrentSession()?.role === "user") {
+    return resultError("USE_ORDER_SERVICE", "Les commandes User doivent être créées avec le service de commande afin de valider les relations et le stock.");
   }
 
   if (!data || typeof data !== "object" || Array.isArray(data)) {

@@ -49,8 +49,13 @@ storageMap.set("bizflow_user_orders", JSON.stringify([
 ]));
 
 const seedSource = await fs.readFile(new URL("../../../data/seed.js", import.meta.url), "utf8");
+const authSource = await fs.readFile(new URL("../../../shared/js/auth.js", import.meta.url), "utf8");
+const permissionsSource = await fs.readFile(new URL("../../../shared/js/permissions.js", import.meta.url), "utf8");
 const storageSource = await fs.readFile(new URL("../../../shared/js/storage.js", import.meta.url), "utf8");
 vm.runInContext(seedSource, context, { filename: "data/seed.js" });
+storageMap.set("bizflow_session", JSON.stringify({ username: "admin", role: "admin", name: "Administrateur", loginAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString() }));
+vm.runInContext(authSource, context, { filename: "shared/js/auth.js" });
+vm.runInContext(permissionsSource, context, { filename: "shared/js/permissions.js" });
 vm.runInContext(storageSource, context, { filename: "shared/js/storage.js" });
 
 const shared = context.BF?.storage;
@@ -97,21 +102,37 @@ const userSession = {
 };
 storageMap.set("bizflow_session", JSON.stringify(userSession));
 
-const authSource = await fs.readFile(new URL("../../../shared/js/auth.js", import.meta.url), "utf8");
-vm.runInContext(authSource, context, { filename: "shared/js/auth.js" });
 const session = context.BF.auth.current();
 assert(session?.role === "user", "User session must remain valid");
 assert(!Object.hasOwn(session, "employeeId"), "Missing employeeId must not be invented");
 
-globalThis.window = { localStorage };
+globalThis.window = { localStorage, BF: context.BF };
 const employeeModule = await import("../services/employee.service.js");
+const dataModule = await import("../services/data.service.js");
 const missingMapping = employeeModule.getOwnEmployeeProfile();
 assert(missingMapping.error === "EMPLOYEE_ID_UNAVAILABLE", "User without employeeId must be rejected");
 assert(employeeModule.getEmployeeListForUser().error === "PERMISSION_DENIED", "User must not receive the Employee list");
+assert(dataModule.getAllRecords("employees").error === "PERMISSION_DENIED", "User cannot retrieve the complete employee collection");
 
 const mappedSession = { ...userSession, employeeId: "EMP-LEGACY-1" };
 storageMap.set("bizflow_session", JSON.stringify(mappedSession));
 const mappedProfile = employeeModule.getOwnEmployeeProfile();
 assert(mappedProfile.success && mappedProfile.record.id === "EMP-LEGACY-1", "Explicit employee mapping must resolve only the matching profile");
+let storageListDenied = false;
+try { shared.all("employees"); } catch (error) { storageListDenied = error.code === "PERMISSION_DENIED"; }
+assert(storageListDenied, "Shared storage must reject direct User access to the employee collection");
+assert(shared.get("employees", "EMP-OTHER") === null, "Shared storage must not return another employee");
+assert(shared.findByIdResult("employees", "EMP-OTHER").error === "PERMISSION_DENIED", "Targeted shared storage access must enforce employee ownership");
+assert(dataModule.getRecordById("employees", "EMP-OTHER").error === "PERMISSION_DENIED", "User cannot retrieve another employee profile");
+
+storageMap.set("bizflow_session", JSON.stringify({ ...userSession, username: "admin", role: "admin", name: "Administrateur" }));
+shared.replace("employees", [
+  { id: "EMP-LEGACY-1", name: "Employee One" },
+  { id: "EMP-LEGACY-1", name: "Employee Duplicate" },
+]);
+storageMap.set("bizflow_session", JSON.stringify(mappedSession));
+assert(employeeModule.getOwnEmployeeProfile().error === "AMBIGUOUS_EMPLOYEE_ID", "Duplicate own-profile IDs must be reported as ambiguous");
+storageMap.set("bizflow_session", JSON.stringify({ ...userSession, employeeId: "EMP-MISSING" }));
+assert(employeeModule.getOwnEmployeeProfile().error === "EMPLOYEE_NOT_FOUND", "Unmatched employee ID must be reported");
 
 console.info("[BizFlow] Phase B shared data and migration test suite passed.");

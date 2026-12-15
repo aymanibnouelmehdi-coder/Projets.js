@@ -1,3 +1,5 @@
+import fs from "node:fs/promises";
+
 async function importSource(relativePath) {
   return import(new URL(relativePath, import.meta.url).href);
 }
@@ -16,6 +18,12 @@ globalThis.window = {
     },
   },
 };
+globalThis.localStorage = globalThis.window.localStorage;
+
+for (const path of ["../../../shared/js/auth.js", "../../../shared/js/permissions.js"]) {
+  const source = await fs.readFile(new URL(path, import.meta.url), "utf8");
+  new Function("window", source)(globalThis.window);
+}
 
 const auth = await importSource("../services/auth.service.js");
 const permissions = await importSource("../services/permission.service.js");
@@ -52,6 +60,14 @@ assert(!permissions.canPerform("employees", "delete"), "User cannot delete emplo
 assert(permissions.canPerform("orders", "create"), "User can create orders");
 assert(!permissions.canPerform("orders", "edit"), "User cannot edit orders");
 assert(!permissions.canPerform("orders", "delete"), "User cannot delete orders");
+assert(!permissions.canPerform("employees", "view"), "User cannot read the employee collection");
+
+window.BF.auth.login("admin", "admin123");
+for (const entity of ["customers", "products", "suppliers", "orders", "employees"]) {
+  for (const action of ["view", "create", "edit", "delete"]) {
+    assert(permissions.canPerform(entity, action), `Admin must be able to ${action} ${entity}`);
+  }
+}
 
 storageMap.set("unrelated-key", "preserve-me");
 assert(auth.logout().success, "Logout must succeed");

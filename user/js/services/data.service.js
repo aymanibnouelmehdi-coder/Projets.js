@@ -15,6 +15,55 @@ const entityNames = Object.freeze([
   "orders",
 ]);
 
+function permissionPolicy() {
+  return typeof window !== "undefined" ? window.BF?.permissions ?? null : null;
+}
+
+function currentSession() {
+  return typeof window !== "undefined" ? window.BF?.auth?.current?.() ?? null : null;
+}
+
+function canReadCollection(entityName) {
+  const session = currentSession();
+  return Boolean(session && permissionPolicy()?.can(entityName, "read", session.role));
+}
+
+function findById(entityName, recordId) {
+  const shared = getSharedStorage();
+  if (shared?.findByIdResult) return shared.findByIdResult(entityName, recordId);
+  if (shared) {
+    const record = shared.get(entityName, recordId);
+    return { success: Boolean(record), record: record || null, error: record ? null : "RecordNotFound" };
+  }
+
+  const result = readSharedDatabase();
+  if (!result.success || !Array.isArray(result.recordsByEntity[entityName])) {
+    return { success: false, record: null, error: result.error || "UnexpectedStructure" };
+  }
+  const matches = result.recordsByEntity[entityName].filter((item) => item?.id === recordId);
+  if (matches.length > 1) return { success: false, record: null, error: entityName === "employees" ? "AMBIGUOUS_EMPLOYEE_ID" : "AMBIGUOUS_ID" };
+  return matches.length === 1
+    ? { success: true, record: matches[0], error: null }
+    : { success: false, record: null, error: entityName === "employees" ? "EMPLOYEE_NOT_FOUND" : "RecordNotFound" };
+}
+
+function readEntity(entityName) {
+  const shared = getSharedStorage();
+  if (shared) {
+    try {
+      return { success: true, records: shared.all(entityName), error: null };
+    } catch (error) {
+      return { success: false, records: [], error: "SharedStorageReadError" };
+    }
+  }
+  const result = readSharedDatabase();
+  if (!result.success) return { success: false, records: [], error: result.error };
+  const records = result.recordsByEntity[entityName];
+  return isValidDataset(records)
+    ? { success: true, records, error: null }
+    : { success: false, records: [], error: "UnexpectedStructure" };
+}
+
 function getSharedStorage() {
   return typeof window !== "undefined" && window.BF?.storage
     ? window.BF.storage
@@ -87,12 +136,15 @@ export async function initializeUserData() {
   const shared = getSharedStorage();
 
   if (shared?.migrateLegacyUserData) {
-    const migration = shared.migrateLegacyUserData();
+    const session = currentSession();
+    const migration = session?.role === "admin"
+      ? shared.migrateLegacyUserData()
+      : null;
     return {
       initialized: [],
       preserved: entityNames,
-      malformed: migration.malformed,
-      failures: migration.failures,
+      malformed: migration?.malformed ?? [],
+      failures: migration?.failures ?? [],
       migration,
     };
   }
@@ -127,34 +179,44 @@ export function getAllRecords(entityName) {
     return { success: false, records: [], error: "UnknownEntity" };
   }
 
-  const sharedDatabase = readSharedDatabase();
-  if (!sharedDatabase.success) {
-    return { success: false, records: [], error: sharedDatabase.error };
+  // Employees are intentionally not a readable collection for User accounts.
+  if (!canReadCollection(entityName)) {
+    return { success: false, records: [], error: "PERMISSION_DENIED" };
   }
 
-  const records = sharedDatabase.recordsByEntity[entityName];
-  if (!isValidDataset(records)) {
-    return { success: false, records: [], error: "UnexpectedStructure" };
-  }
-
-  return { success: true, records, error: null };
+  return readEntity(entityName);
 }
 
 export function getRecordById(entityName, recordId) {
-  const result = getAllRecords(entityName);
-  if (!result.success) {
-    return { success: false, record: null, error: result.error };
+  if (!entityNames.includes(entityName)) {
+    return { success: false, record: null, error: "UnknownEntity" };
+  }
+  const session = currentSession();
+  const permissions = permissionPolicy();
+  if (!session || !permissions) {
+    return { success: false, record: null, error: "PERMISSION_DENIED" };
   }
 
-  const record = result.records.find((item) => item.id === recordId);
-  if (!record) {
-    return { success: false, record: null, error: "RecordNotFound" };
+  // A User may request only a specific employee ID. This path never returns
+  // or exposes the employee collection, including when the mapping is absent.
+  if (entityName === "employees" && session.role === "user") {
+    if (!session.employeeId) return { success: false, record: null, error: "EMPLOYEE_ID_UNAVAILABLE" };
+    if (recordId !== session.employeeId) return { success: false, record: null, error: "PERMISSION_DENIED" };
+    const match = findById(entityName, recordId);
+    if (!match.success) return { success: false, record: null, error: match.error };
+    if (!permissions.canAccess(entityName, "read", match.record, session)) {
+      return { success: false, record: null, error: "PERMISSION_DENIED" };
+    }
+    return match;
   }
 
-  return { success: true, record, error: null };
+  if (!permissions.can(entityName, "read", session.role)) {
+    return { success: false, record: null, error: "PERMISSION_DENIED" };
+  }
+  return findById(entityName, recordId);
 }
 
-export function saveDataset(entityName, records) {
+function writeDataset(entityName, records) {
   if (!entityNames.includes(entityName) || !isValidDataset(records)) {
     return { success: false, error: entityNames.includes(entityName) ? "UnexpectedStructure" : "UnknownEntity" };
   }
@@ -166,14 +228,6 @@ export function saveDataset(entityName, records) {
       if (existingIds.size !== records.length) {
         return { success: false, error: "DuplicateOrMissingId" };
       }
-
-      const sharedDatabase = readSharedDatabase();
-      if (!sharedDatabase.success) {
-        return { success: false, error: sharedDatabase.error };
-      }
-
-      const database = sharedDatabase.recordsByEntity;
-      database[entityName] = records;
       shared.replace(entityName, records);
       return { success: true, error: null };
     } catch (error) {
@@ -202,6 +256,14 @@ export function saveDataset(entityName, records) {
   return { success: false, error: existing.error };
 }
 
+export function saveDataset(entityName, records) {
+  const session = currentSession();
+  if (!session || !permissionPolicy()?.can(entityName, "update", session.role)) {
+    return { success: false, error: "PERMISSION_DENIED" };
+  }
+  return writeDataset(entityName, records);
+}
+
 export function isEntityInitialized(entityName) {
   if (!entityNames.includes(entityName)) {
     return false;
@@ -212,6 +274,11 @@ export function isEntityInitialized(entityName) {
 }
 
 export async function resetInitialData() {
+  const session = currentSession();
+  const permissions = permissionPolicy();
+  if (!session || !permissions || !entityNames.every((entityName) => permissions.can(entityName, "update", session.role))) {
+    return { reset: [], failures: ["PERMISSION_DENIED"] };
+  }
   const initialDatasets = await fetchInitialDatasets();
   const db = {};
   const report = { reset: [], failures: [] };

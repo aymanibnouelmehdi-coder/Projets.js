@@ -1,5 +1,6 @@
 import { create, update, remove } from "./crud.service.js";
 import { getAllRecords } from "./data.service.js";
+import { requirePermission } from "./permission.service.js";
 import {
   validateRequired,
   validatePositiveNumber,
@@ -49,7 +50,21 @@ function validateProduct(product, products, suppliers, excludedId = null) {
   return { valid: Object.keys(errors).length === 0, errors };
 }
 
+export function getProducts() {
+  const permission = requirePermission("products", "view");
+  if (!permission.allowed) {
+    return { success: false, records: [], error: permission.error, message: permission.message };
+  }
+  const result = getAllRecords("products");
+  if (!result.success) {
+    return { success: false, records: [], error: result.error, message: "Impossible de lire les produits." };
+  }
+  return { success: true, records: result.records, error: null, message: null };
+}
+
 export function createProduct(productData) {
+  const permission = requirePermission("products", "create");
+  if (!permission.allowed) return { success: false, error: permission.error, message: permission.message };
   const products = getAllRecords("products");
   const suppliers = getAllRecords("suppliers");
   if (!products.success || !suppliers.success) {
@@ -65,6 +80,8 @@ export function createProduct(productData) {
 }
 
 export function updateProduct(id, changes) {
+  const permission = requirePermission("products", "update");
+  if (!permission.allowed) return { success: false, error: permission.error, message: permission.message };
   const products = getAllRecords("products");
   const suppliers = getAllRecords("suppliers");
   if (!products.success || !suppliers.success) {
@@ -86,6 +103,8 @@ export function updateProduct(id, changes) {
 }
 
 export function deleteProduct(id) {
+  const permission = requirePermission("products", "delete");
+  if (!permission.allowed) return { success: false, error: permission.error, message: permission.message };
   const orders = getAllRecords("orders");
   if (!orders.success) {
     return { success: false, error: orders.error, message: "Impossible de vérifier les commandes." };

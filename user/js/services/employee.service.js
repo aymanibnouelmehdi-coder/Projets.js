@@ -1,5 +1,5 @@
 import { create, update, remove } from "./crud.service.js";
-import { getAllRecords } from "./data.service.js";
+import { getAllRecords, getRecordById } from "./data.service.js";
 import {
   validateRequired,
   validateEmail,
@@ -9,6 +9,11 @@ import {
   validateUniqueValue,
 } from "./validation.service.js";
 import { getCurrentSession } from "./auth.service.js";
+import { requirePermission } from "./permission.service.js";
+
+function denied() {
+  return { success: false, error: "PERMISSION_DENIED", message: "Cette action n'est pas autorisée." };
+}
 
 function validateEmployee(employee, employees, excludedId = null) {
   const errors = {};
@@ -35,6 +40,8 @@ function validateEmployee(employee, employees, excludedId = null) {
 }
 
 export function createEmployee(employeeData) {
+  const permission = requirePermission("employees", "create");
+  if (!permission.allowed) return denied();
   const employees = getAllRecords("employees");
   if (!employees.success) {
     return { success: false, error: employees.error, message: "Impossible de lire les employés." };
@@ -49,6 +56,8 @@ export function createEmployee(employeeData) {
 }
 
 export function updateEmployee(id, changes) {
+  const permission = requirePermission("employees", "update");
+  if (!permission.allowed) return denied();
   const employees = getAllRecords("employees");
   if (!employees.success) {
     return { success: false, error: employees.error, message: "Impossible de lire les employés." };
@@ -74,6 +83,8 @@ export function updateEmployee(id, changes) {
 }
 
 export function deleteEmployee(id) {
+  const permission = requirePermission("employees", "delete");
+  if (!permission.allowed) return denied();
   const orders = getAllRecords("orders");
   if (!orders.success) {
     return { success: false, error: orders.error, message: "Impossible de vérifier les commandes." };
@@ -100,23 +111,13 @@ export function getOwnEmployeeProfile() {
     return { success: false, error: "EMPLOYEE_ID_UNAVAILABLE", record: null };
   }
 
-  const employees = getAllRecords("employees");
-  if (!employees.success) {
-    return { success: false, error: employees.error, record: null };
-  }
-
-  const matches = employees.records.filter((employee) => employee.id === session.employeeId);
-  if (matches.length !== 1) {
-    return {
-      success: false,
-      error: matches.length === 0 ? "EMPLOYEE_NOT_FOUND" : "AMBIGUOUS_EMPLOYEE_ID",
-      record: null,
-    };
-  }
-
-  return { success: true, error: null, record: matches[0] };
+  const profile = getRecordById("employees", session.employeeId);
+  if (!profile.success) return { success: false, error: profile.error, record: null };
+  return { success: true, error: null, record: profile.record };
 }
 
 export function getEmployeeListForUser() {
-  return { success: false, error: "PERMISSION_DENIED", records: [] };
+  const permission = requirePermission("employees", "read");
+  if (!permission.allowed) return { success: false, error: "PERMISSION_DENIED", records: [] };
+  return getAllRecords("employees");
 }

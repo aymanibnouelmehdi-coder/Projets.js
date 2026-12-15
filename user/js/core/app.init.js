@@ -1,8 +1,23 @@
 import { appConfig } from "../config/app.config.js";
 import { initializeUserData } from "../services/data.service.js";
 import { getCurrentSession, logout } from "../services/auth.service.js";
+import { initializeEmployeeProfile, employeeProfileErrorMessage } from "../modules/employee-profile.js";
+import { initializeDashboard } from "../modules/dashboard.js";
+import { initializeCustomersModule } from "../modules/customers.js";
+import { initializeProductsModule } from "../modules/products.js";
+import { initializeSuppliersModule } from "../modules/suppliers.js";
+import { initializeOrdersModule } from "../modules/orders.js";
+import { initializeSharedInteractions } from "../modules/interactions.js";
+import { initializeI18n, t } from "../i18n/i18n.js";
 
-export async function initializeUserApp() {
+let initializationPromise = null;
+
+export function initializeUserApp() {
+  if (!initializationPromise) initializationPromise = initializeUserAppOnce();
+  return initializationPromise;
+}
+
+async function initializeUserAppOnce() {
   const session = getCurrentSession();
 
   if (!session || session.role !== "user") {
@@ -19,13 +34,14 @@ export async function initializeUserApp() {
     return { success: false, error: "MainContentNotFound" };
   }
 
+  initializeI18n();
   const profileNames = document.querySelectorAll(".user-profile-name, .navbar-profile-name");
   const profileRoles = document.querySelectorAll(".user-profile-role, .navbar-profile-role");
   profileNames.forEach((element) => {
     element.textContent = session.displayName;
   });
   profileRoles.forEach((element) => {
-    element.textContent = "Utilisateur";
+    element.textContent = t("Utilisateur");
   });
 
   const logoutButton = document.querySelector(".logout-action");
@@ -38,6 +54,21 @@ export async function initializeUserApp() {
 
   try {
     const dataReport = await initializeUserData();
+    const employeeProfile = initializeEmployeeProfile();
+    setOrderEmployeeOption(
+      employeeProfile.success ? employeeProfile.record : null,
+      employeeProfile.success ? null : employeeProfileErrorMessage(employeeProfile.error),
+    );
+    window.addEventListener("bizflow:language-changed", () => setOrderEmployeeOption(
+      employeeProfile.success ? employeeProfile.record : null,
+      employeeProfile.success ? null : employeeProfileErrorMessage(employeeProfile.error),
+    ));
+    initializeDashboard();
+    initializeCustomersModule();
+    initializeProductsModule();
+    initializeSuppliersModule();
+    initializeOrdersModule();
+    initializeSharedInteractions();
     console.info(`[${appConfig.applicationName}] User workspace initialized.`);
 
     if (dataReport.failures.length || dataReport.malformed.length) {
@@ -49,4 +80,22 @@ export async function initializeUserApp() {
     console.error(`[${appConfig.applicationName}] User initialization failed.`, error);
     return { success: false, error: "InitializationFailed" };
   }
+}
+
+function setOrderEmployeeOption(profile, message = null) {
+  const select = document.getElementById("order-employee");
+  if (!select) return;
+  const option = document.createElement("option");
+  if (profile) {
+    option.value = profile.id;
+    option.textContent = [profile.firstName, profile.lastName].filter(Boolean).join(" ") || profile.name || profile.id;
+    option.selected = true;
+    select.disabled = false;
+  } else {
+    option.value = "";
+    option.textContent = message || "Profil employé indisponible";
+    option.selected = true;
+    select.disabled = true;
+  }
+  select.replaceChildren(option);
 }

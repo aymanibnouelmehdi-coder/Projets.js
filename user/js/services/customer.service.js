@@ -1,5 +1,6 @@
 import { create, update, remove } from "./crud.service.js";
 import { getAllRecords } from "./data.service.js";
+import { requirePermission } from "./permission.service.js";
 import {
   validateRequired,
   validateEmail,
@@ -35,7 +36,21 @@ function validateCustomer(customer, customers, excludedId = null) {
   return { valid: Object.keys(errors).length === 0, errors };
 }
 
+export function getCustomers() {
+  const permission = requirePermission("customers", "view");
+  if (!permission.allowed) {
+    return { success: false, records: [], error: permission.error, message: permission.message };
+  }
+  const result = getAllRecords("customers");
+  if (!result.success) {
+    return { success: false, records: [], error: result.error, message: "Impossible de lire les clients." };
+  }
+  return { success: true, records: result.records, error: null, message: null };
+}
+
 export function createCustomer(customerData) {
+  const permission = requirePermission("customers", "create");
+  if (!permission.allowed) return { success: false, error: permission.error, message: permission.message };
   const customers = getAllRecords("customers");
   if (!customers.success) {
     return { success: false, error: customers.error, message: "Impossible de lire les clients." };
@@ -53,6 +68,8 @@ export function createCustomer(customerData) {
 }
 
 export function updateCustomer(id, changes) {
+  const permission = requirePermission("customers", "update");
+  if (!permission.allowed) return { success: false, error: permission.error, message: permission.message };
   const customers = getAllRecords("customers");
   if (!customers.success) {
     return { success: false, error: customers.error, message: "Impossible de lire les clients." };
@@ -78,6 +95,8 @@ export function updateCustomer(id, changes) {
 }
 
 export function deleteCustomer(id) {
+  const permission = requirePermission("customers", "delete");
+  if (!permission.allowed) return { success: false, error: permission.error, message: permission.message };
   const orders = getAllRecords("orders");
   if (!orders.success) {
     return { success: false, error: orders.error, message: "Impossible de vérifier les commandes." };

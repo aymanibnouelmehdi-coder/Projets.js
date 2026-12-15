@@ -11,9 +11,17 @@ BizFlow User services:
 ## Authentication and permissions
 
 - `auth.service.js`: login, logout, session restoration and session validation.
-- `permission.service.js`: centralized User permission checks for view, create, edit and delete actions.
+- `permission.service.js`: compatibility adapter that translates legacy `view`/`edit` calls to canonical actions from `shared/js/permissions.js`.
 
-The User permission matrix is defined only in `permission.service.js`. Passwords remain in demonstration configuration and are never stored in session data.
+`shared/js/permissions.js` is the only permission matrix. Admin has full CRUD on customers, products, suppliers, orders and employees. User can read customers, products, suppliers and orders, create orders, and read only the employee profile whose ID matches the session. Passwords remain in demonstration configuration and are never stored in session data.
+
+The demo User account currently has no confirmed employee association. Do not infer one from names or usernames. After an administrator verifies the mapping, add the exact employee ID to the User account in `shared/js/auth.js`:
+
+```js
+{ username: 'user', password: 'user123', role: 'user', name: 'Utilisateur', employeeId: 'EMP-verified-id' }
+```
+
+Until that configuration is made, the User profile view and order creation report `EMPLOYEE_ID_UNAVAILABLE`. The service layer does not return the employee collection or another employee's profile.
 
 These services contain no CRUD interfaces or authentication workflows. Feature modules can import only the functions they need.
 

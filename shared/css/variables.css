@@ -32,6 +32,18 @@
   --color-danger: #DC2626;
   --color-info: #0284C7;
 
+  /* Semantic surfaces and accessible focus */
+  --color-success-surface: #ECFDF5;
+  --color-warning-surface: #FFFBEB;
+  --color-danger-surface: #FEF2F2;
+  --color-info-surface: #EFF6FF;
+  --color-focus: #0F766E;
+  --radius-control: 10px;
+  --radius-dialog: 16px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --shadow-raised: 0 10px 28px rgb(15 23 42 / 10%);
+
   /* Layout */
   --sidebar-width: 260px;
   --navbar-height: 72px;

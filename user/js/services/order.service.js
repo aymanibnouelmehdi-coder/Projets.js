@@ -1,4 +1,4 @@
-import { getAllRecords, getRecordById, saveDataset } from "./data.service.js";
+import { getAllRecords, getRecordById } from "./data.service.js";
 import { getCurrentSession } from "./auth.service.js";
 import { requirePermission } from "./permission.service.js";
 import { validatePositiveInteger } from "./validation.service.js";
@@ -44,11 +44,10 @@ export function createOrder(orderData) {
   }
 
   const customers = getAllRecords("customers");
-  const employees = getAllRecords("employees");
   const products = getAllRecords("products");
   const orders = getAllRecords("orders");
 
-  if (!customers.success || !employees.success || !products.success || !orders.success) {
+  if (!customers.success || !products.success || !orders.success) {
     return { success: false, error: "DATA_READ_ERROR", message: "Impossible de lire toutes les données nécessaires." };
   }
 
@@ -69,15 +68,16 @@ export function createOrder(orderData) {
     return { success: false, error: "EMPLOYEE_ID_MISMATCH", message: "Une commande doit être créée pour l'employé du compte courant." };
   }
 
-  if (!employees.records.some((employee) => employee.id === session.employeeId)) {
-    return { success: false, error: "INVALID_EMPLOYEE", message: "L'employé du compte courant est introuvable." };
+  const employeeProfile = getRecordById("employees", session.employeeId);
+  if (!employeeProfile.success) {
+    return { success: false, error: employeeProfile.error, message: "Le profil employé associé est introuvable ou ambigu." };
   }
 
   if (!Array.isArray(orderData.items) || orderData.items.length === 0) {
     return { success: false, error: "EMPTY_ITEMS", message: "Une commande doit contenir au moins un produit." };
   }
 
-  const updatedProducts = products.records.map((product) => ({ ...product }));
+  const availableProducts = products.records;
   const calculatedItems = [];
   const stockChanges = new Map();
 
@@ -86,7 +86,7 @@ export function createOrder(orderData) {
       return { success: false, error: "INVALID_ITEM", message: "Un article de commande est invalide." };
     }
 
-    const product = updatedProducts.find((candidate) => candidate.id === item.productId);
+    const product = availableProducts.find((candidate) => candidate.id === item.productId);
     if (!product) {
       return { success: false, error: "INVALID_PRODUCT", message: `Produit introuvable: ${item.productId ?? "identifiant manquant"}.` };
     }
@@ -137,34 +137,21 @@ export function createOrder(orderData) {
     notes: typeof orderData.notes === "string" ? orderData.notes : "",
   };
 
-  const productsSnapshot = products.records.map((product) => ({ ...product }));
-
-  for (const product of updatedProducts) {
-    const reserved = stockChanges.get(product.id) ?? 0;
-    if (reserved > 0) {
-      product.stock -= reserved;
-    }
+  const write = window.BF?.storage?.createValidatedUserOrder(order);
+  if (!write) {
+    return { success: false, error: "SHARED_STORAGE_UNAVAILABLE", message: "Le stockage partagé n'est pas disponible." };
+  }
+  if (!write.success) {
+    return {
+      success: false,
+      error: write.error,
+      message: write.error === "INSUFFICIENT_STOCK"
+        ? "Le stock demandé n'est plus disponible."
+        : "Impossible d'enregistrer la commande; les stocks sont restés inchangés.",
+    };
   }
 
-  const productWrite = saveDataset("products", updatedProducts);
-  if (!productWrite.success) {
-    return { success: false, error: productWrite.error, message: "Impossible de mettre à jour les stocks." };
-  }
-
-  const orderWrite = saveDataset("orders", [...orders.records, order]);
-  if (!orderWrite.success) {
-    const rollback = saveDataset("products", productsSnapshot);
-    if (!rollback.success) {
-      return {
-        success: false,
-        error: "ORDER_AND_ROLLBACK_FAILED",
-        message: "La commande a échoué et les stocks n'ont pas pu être restaurés automatiquement.",
-      };
-    }
-    return { success: false, error: orderWrite.error, message: "Impossible d'enregistrer la commande; les stocks ont été restaurés." };
-  }
-
-  return { success: true, record: order, error: null };
+  return write;
 }
 
 export function editOrder() {

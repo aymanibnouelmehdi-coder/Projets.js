@@ -1,29 +1,23 @@
 import { getCurrentSession } from "./auth.service.js";
 
-const userPermissions = Object.freeze({
-  customers: Object.freeze({ view: true, create: false, edit: false, delete: false }),
-  products: Object.freeze({ view: true, create: false, edit: false, delete: false }),
-  suppliers: Object.freeze({ view: true, create: false, edit: false, delete: false }),
-  employees: Object.freeze({ view: false, create: false, edit: false, delete: false }),
-  orders: Object.freeze({ view: true, create: true, edit: false, delete: false }),
-});
+const ACTION_ALIASES = Object.freeze({ view: "read", edit: "update" });
 
-export function getUserPermissions() {
-  return userPermissions;
+function policy() {
+  return globalThis.window?.BF?.permissions ?? null;
 }
 
-export function canPerform(entityName, action) {
+export function getUserPermissions() {
+  return policy()?.MATRIX?.user ?? Object.freeze({});
+}
+
+export function canPerform(entityName, action, record = null) {
+  const permissions = policy();
   const session = getCurrentSession();
-  if (!session || session.role !== "user") {
-    return false;
-  }
-
-  const permissionSet = userPermissions[entityName];
-  if (!permissionSet) {
-    return false;
-  }
-
-  return permissionSet[action] === true;
+  if (!permissions || !session) return false;
+  const canonicalAction = ACTION_ALIASES[action] ?? action;
+  return record
+    ? permissions.canAccess(entityName, canonicalAction, record, session)
+    : permissions.can(entityName, canonicalAction, session.role);
 }
 
 export function requirePermission(entityName, action) {
@@ -35,5 +29,16 @@ export function requirePermission(entityName, action) {
     allowed: false,
     error: "PERMISSION_DENIED",
     message: `Cette action n'est pas autorisée pour l'entité ${entityName}.`,
+  };
+}
+
+export function requireResourcePermission(entityName, action, record) {
+  if (canPerform(entityName, action, record)) {
+    return { allowed: true, error: null };
+  }
+  return {
+    allowed: false,
+    error: "PERMISSION_DENIED",
+    message: `Cette action n'est pas autorisée pour cette ressource ${entityName}.`,
   };
 }

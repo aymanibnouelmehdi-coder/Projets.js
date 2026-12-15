@@ -1,3 +1,5 @@
+import fs from "node:fs/promises";
+
 const storageMap = new Map();
 globalThis.window = {
   localStorage: {
@@ -5,7 +7,16 @@ globalThis.window = {
     setItem(key, value) { storageMap.set(key, String(value)); },
     removeItem(key) { storageMap.delete(key); },
   },
+  addEventListener() {},
+  dispatchEvent() {},
 };
+globalThis.localStorage = globalThis.window.localStorage;
+globalThis.CustomEvent = class CustomEvent { constructor(type) { this.type = type; } };
+
+for (const path of ["../../../data/seed.js", "../../../shared/js/auth.js", "../../../shared/js/permissions.js", "../../../shared/js/storage.js"]) {
+  const source = await fs.readFile(new URL(path, import.meta.url), "utf8");
+  new Function("window", source)(globalThis.window);
+}
 
 const { login } = await import("../services/auth.service.js");
 const crud = await import("../services/crud.service.js");
@@ -22,15 +33,12 @@ function assert(condition, message) {
 
 const now = Date.now();
 storageMap.set("bizflow_session", JSON.stringify({
-  username: "user",
-  role: "user",
-  name: "Utilisateur",
+  username: "admin",
+  role: "admin",
+  name: "Administrateur",
   loginAt: new Date(now).toISOString(),
   expiresAt: new Date(now + 8 * 60 * 60 * 1000).toISOString(),
-  employeeId: "EMP-1",
 }));
-
-login("user@app.com", "user123");
 
 const customers = [{ id: "CUS-1", firstName: "Amine", lastName: "Benali", email: "amine@example.ma", phone: "+212 600 10 20 30", createdAt: "2026-01-01T00:00:00Z" }];
 const suppliers = [{ id: "SUP-1", companyName: "Atlas", contactName: "Karim", email: "karim@atlas.ma", status: "active" }];
@@ -43,6 +51,16 @@ saveDataset("suppliers", suppliers);
 saveDataset("employees", employees);
 saveDataset("products", products);
 saveDataset("orders", orders);
+
+storageMap.set("bizflow_session", JSON.stringify({
+  username: "user",
+  role: "user",
+  name: "Utilisateur",
+  loginAt: new Date(now).toISOString(),
+  expiresAt: new Date(now + 8 * 60 * 60 * 1000).toISOString(),
+  employeeId: "EMP-1",
+}));
+login("user@app.com", "user123");
 
 assert(crud.getAll("customers").success, "Read customers must succeed");
 assert(crud.getById("customers", "CUS-1").success, "Read customer by ID must succeed");
