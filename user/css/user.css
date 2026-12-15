@@ -2125,6 +2125,223 @@ html[dir="rtl"] .sort-indicator { margin-inline-start: .35em; margin-inline-end:
   button, .quick-action-link, .sidebar-navigation a, .data-table tbody tr { transition: none; }
 }
 
+/* Admin-aligned shell and component finish. Keep this in the User space so
+   Admin remains untouched and all User navigation/RTL behavior stays local. */
+body {
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.user-sidebar {
+  background: var(--color-primary-dark);
+  border-color: rgb(255 255 255 / 8%);
+  color: var(--color-primary-100);
+}
+
+.sidebar-brand {
+  border-color: rgb(255 255 255 / 8%);
+}
+
+.brand-link {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: var(--space-3);
+  align-items: center;
+  color: var(--color-white);
+}
+
+.brand-link::before {
+  content: "B";
+  display: grid;
+  width: 38px;
+  height: 38px;
+  grid-row: 1 / span 2;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--color-primary-light);
+  color: var(--color-white);
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.brand-link .brand-name {
+  color: var(--color-white);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.brand-link .brand-description {
+  color: rgb(204 251 241 / 68%);
+  font-size: 0.6875rem;
+}
+
+.mobile-navigation-toggle {
+  border-color: rgb(204 251 241 / 25%);
+  background: rgb(255 255 255 / 6%);
+  color: var(--color-white);
+}
+
+.sidebar-navigation {
+  overflow-y: auto;
+}
+
+.sidebar-navigation a {
+  color: rgb(240 253 250 / 82%);
+  font-weight: 500;
+  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+.sidebar-navigation a:hover {
+  background: rgb(255 255 255 / 7%);
+  color: var(--color-white);
+}
+
+.sidebar-navigation a[aria-current="page"] {
+  background: rgb(20 184 166 / 18%);
+  box-shadow: inset 3px 0 0 var(--color-primary-light);
+  color: var(--color-white);
+}
+
+.sidebar-account {
+  border-color: rgb(255 255 255 / 8%);
+}
+
+.user-profile-name {
+  color: var(--color-white);
+}
+
+.navbar-profile-name {
+  color: var(--color-text);
+}
+
+.user-profile-role {
+  color: rgb(204 251 241 / 62%);
+}
+
+.logout-action {
+  border-color: rgb(255 255 255 / 15%);
+  background: rgb(255 255 255 / 6%);
+  color: var(--color-primary-100);
+}
+
+.logout-action:hover {
+  border-color: var(--color-danger);
+  background: var(--color-danger);
+  color: var(--color-white);
+}
+
+.user-navbar {
+  box-shadow: 0 1px 2px rgb(15 23 42 / 3%);
+}
+
+.user-main {
+  padding-top: var(--space-8);
+}
+
+.welcome-section,
+.kpi-card,
+.chart-card,
+.recent-orders-section,
+.low-stock-section,
+.quick-actions-section,
+.module-section,
+.detail-placeholder {
+  box-shadow: var(--shadow-card);
+}
+
+.welcome-section,
+.module-section,
+.recent-orders-section,
+.low-stock-section,
+.quick-actions-section,
+.detail-placeholder {
+  border-radius: var(--radius-card);
+}
+
+.primary-action,
+.submit-order-action {
+  box-shadow: 0 1px 2px rgb(15 23 42 / 10%);
+}
+
+.primary-action:focus-visible,
+.submit-order-action:focus-visible,
+.sidebar-navigation a:focus-visible {
+  outline-color: var(--color-primary-light);
+  outline-offset: 2px;
+}
+
+.data-table th {
+  background: var(--color-background);
+  color: var(--color-text-muted);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+
+.data-table tbody tr:hover {
+  background: var(--color-primary-50);
+}
+
+html[dir="rtl"] .sidebar-navigation a[aria-current="page"] {
+  box-shadow: inset -3px 0 0 var(--color-primary-light);
+}
+
+html[dir="rtl"] .brand-link {
+  direction: rtl;
+}
+
+@media (max-width: 768px) {
+  .user-sidebar {
+    border-right: 0;
+    border-bottom: 1px solid rgb(255 255 255 / 8%);
+  }
+
+  .sidebar-navigation:not([data-mobile-open="true"]) {
+    display: none;
+  }
+
+  .sidebar-navigation ul {
+    gap: var(--space-1);
+  }
+
+  .sidebar-navigation a {
+    min-height: 42px;
+    font-size: 0.875rem;
+  }
+
+  .sidebar-account {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    border-top: 1px solid rgb(255 255 255 / 8%);
+  }
+
+  .logout-action {
+    width: auto;
+    padding-inline: var(--space-4);
+  }
+
+  .user-navbar {
+    position: relative;
+  }
+}
+
+@media (max-width: 480px) {
+  .user-main {
+    padding: var(--space-4);
+  }
+
+  .user-navbar {
+    padding-inline: var(--space-4);
+  }
+
+}
+
 .login-page {
   display: grid;
   min-height: 100vh;
