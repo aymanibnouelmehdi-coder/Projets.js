@@ -1,5 +1,6 @@
 import { getDashboardModel } from "../services/dashboard.service.js";
 import { initializeUserNavigation } from "./navigation.js";
+import { showRecordDetails } from "./record-details-dialog.js";
 import { formatDate, formatNumber, formatCurrency, t } from "../i18n/i18n.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -395,17 +396,10 @@ function openDetails(type, id) {
     ? currentModel.displayOrders.find((item) => item.id === id)
     : currentModel.records[type]?.find((item) => item.id === id);
   if (!record) return;
-  const dialog = document.getElementById("record-details-dialog");
-  const title = document.getElementById("record-details-title");
-  const body = document.getElementById("record-details-body");
-  if (!dialog || !title || !body) return;
-  title.textContent = type === "orders" ? t("Commande {orderNumber}", { orderNumber: record.orderNumber || record.id })
+  const title = type === "orders" ? t("Commande {orderNumber}", { orderNumber: record.orderNumber || record.id })
     : type === "customers" ? record.name || t("Détails du client")
       : type === "products" ? record.name || t("Détails du produit")
         : record.companyName || record.name || t("Détails du fournisseur");
-  body.replaceChildren();
-  const details = document.createElement("dl");
-  details.className = "record-detail-list";
   const fields = type === "orders"
     ? [["Client", record.customerName], ["Date", dateLabel(record.displayDate)], ["Total", currency(record.displayTotal)], ["Paiement", statusLabel(record.paymentStatus)], ["Statut", statusLabel(record.normalizedStatus)], ["Notes", record.notes]]
     : type === "customers"
@@ -413,30 +407,13 @@ function openDetails(type, id) {
       : type === "products"
         ? [["SKU", record.sku], ["Catégorie", record.category], ["Prix", currency(record.price)], ["Stock", record.stock], ["Stock minimum", record.minStock]]
         : [["Contact", record.contactName || record.contact], ["E-mail", record.email], ["Téléphone", record.phone], ["Ville", record.city], ["Statut", record.status]];
-  fields.forEach(([label, value]) => {
-    if (value === undefined || value === null || value === "") return;
-    const term = document.createElement("dt");
-    term.textContent = t(label);
-    const detail = document.createElement("dd");
-    detail.textContent = String(value);
-    details.append(term, detail);
-  });
-  body.append(details);
-  if (type === "orders") {
-    const heading = document.createElement("h3");
-    heading.textContent = t("Articles");
-    const list = document.createElement("ul");
-    list.className = "order-detail-items";
-    (Array.isArray(record.items) ? record.items : []).forEach((item) => {
-      const line = document.createElement("li");
+  const items = type === "orders"
+    ? (Array.isArray(record.items) ? record.items : []).map((item) => {
       const quantity = Number.isFinite(Number(item.quantity)) ? numberFormat.format(Number(item.quantity)) : "—";
-      line.textContent = `${text(item.productName || item.productId)} · ${quantity} × ${currency(item.unitPrice ?? item.price)}`;
-      list.append(line);
-    });
-    body.append(heading, list);
-  }
-  if (typeof dialog.showModal === "function") dialog.showModal();
-  else dialog.setAttribute("open", "");
+      return `${text(item.productName || item.productId)} · ${quantity} × ${currency(item.unitPrice ?? item.price)}`;
+    })
+    : null;
+  showRecordDetails({ title, fields, items });
 }
 
 function renderModel(model) {
@@ -473,9 +450,8 @@ function refreshDashboard() {
 }
 
 export function initializeDashboard() {
-  const userName = window.BF?.auth?.current?.()?.name || "Utilisateur";
   const welcome = document.getElementById("welcome-title");
-  if (welcome) welcome.textContent = t("Bonjour, {name}", { name: userName });
+  if (welcome) welcome.textContent = t("Tableau de bord");
   const currentDate = document.getElementById("current-date");
   if (currentDate) {
     const today = new Date();
@@ -506,9 +482,8 @@ export function initializeDashboard() {
 }
 
 function updateDashboardHeader() {
-  const userName = window.BF?.auth?.current?.()?.name || "Utilisateur";
   const welcome = document.getElementById("welcome-title");
-  if (welcome) welcome.textContent = t("Bonjour, {name}", { name: userName });
+  if (welcome) welcome.textContent = t("Tableau de bord");
   const date = document.getElementById("current-date");
   if (date) date.textContent = formatDate(new Date(), { dateStyle: "full" });
 }

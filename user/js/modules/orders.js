@@ -3,6 +3,7 @@ import { getCustomers } from "../services/customer.service.js";
 import { getProducts } from "../services/product.service.js";
 import { getCurrentSession } from "../services/auth.service.js";
 import { formatCurrency, formatDate, formatNumber, t } from "../i18n/i18n.js";
+import { showRecordDetails } from "./record-details-dialog.js";
 
 const PAGE_SIZES = new Set([10, 25, 50]);
 const SORT_FIELDS = new Set(["orderNumber", "customer", "employee", "date", "total", "paymentStatus", "status"]);
@@ -118,7 +119,6 @@ let filteredOrders = [];
 let page = 1;
 let sortKey = "date";
 let sortDirection = "desc";
-let selectedOrder = null;
 let submitting = false;
 
 function el(id) { return document.getElementById(id); }
@@ -174,25 +174,16 @@ function render() {
     button.setAttribute("aria-label", t("Afficher les détails de la commande {orderNumber}", { orderNumber: order.orderNumber })); actions.append(button); row.append(actions); return row;
   });
   body.replaceChildren(...(rows.length ? rows : [emptyRow(t(model.length ? "Aucune commande ne correspond aux critères." : "Aucune commande disponible."))]));
-  renderDetail();
 }
 
-function renderDetail() {
-  const fieldsNode = el("order-detail-fields"); const message = el("order-detail-message");
-  const panel = el("order-detail"); if (!fieldsNode || !message || !panel) return;
-  const clearButton = el("clear-order-detail");
-  fieldsNode.replaceChildren();
-  if (!selectedOrder) { panel.classList.add("detail-placeholder"); message.hidden = false; message.textContent = t("Sélectionnez une commande pour afficher ses détails."); fieldsNode.hidden = true; if (clearButton) clearButton.disabled = true; return; }
-  panel.classList.remove("detail-placeholder"); message.hidden = true;
-  if (clearButton) clearButton.disabled = false;
-  const fields = orderDetailFields(selectedOrder);
-  for (const item of selectedOrder.items) {
-    const name = text(item?.productName) || products.find((product) => product.id === item?.productId)?.name || "Produit indisponible";
-    fields.push(["Article", `${name} — ${t("Quantité : {quantity}", { quantity: text(item?.quantity) || "—" })} — ${Number.isFinite(Number(item?.unitPrice)) ? money.format(Number(item.unitPrice)) : t("prix indisponible")}`]);
-  }
-  for (const [label, value] of fields) { const term = document.createElement("dt"); term.textContent = t(label); const description = document.createElement("dd"); description.textContent = value; fieldsNode.append(term, description); }
-  if (text(selectedOrder.source?.notes)) { const term = document.createElement("dt"); term.textContent = t("Notes"); const description = document.createElement("dd"); description.textContent = text(selectedOrder.source.notes); fieldsNode.append(term, description); }
-  fieldsNode.hidden = false;
+function showOrderDetails(order) {
+  const fields = orderDetailFields(order);
+  if (text(order.source?.notes)) fields.push(["Notes", text(order.source.notes)]);
+  const items = order.items.map((item) => {
+    const name = text(item?.productName) || products.find((product) => product.id === item?.productId)?.name || t("Produit indisponible");
+    return `${name} — ${t("Quantité : {quantity}", { quantity: text(item?.quantity) || "—" })} — ${Number.isFinite(Number(item?.unitPrice)) ? money.format(Number(item.unitPrice)) : t("prix indisponible")}`;
+  });
+  showRecordDetails({ title: t("Commande {orderNumber}", { orderNumber: order.orderNumber || order.id }), fields, items });
 }
 
 function refreshModel() {
@@ -205,7 +196,6 @@ function refreshModel() {
   records = ordersResult.records; customers = customersResult.records; products = productsResult.records;
   const exportButton = el("export-orders"); if (exportButton) exportButton.disabled = false;
   model = records.map((order) => normalizeOrder(order, customers, getCurrentSession()));
-  if (selectedOrder) selectedOrder = model.find((order) => order.id === selectedOrder.id) || null;
   populateFilters(); render();
   const status = el("orders-data-status"); if (status) status.textContent = t(records.length ? "{count} commande(s) chargée(s)." : "Aucune commande disponible.", { count: records.length });
 }
@@ -356,8 +346,7 @@ export function initializeOrdersModule() {
     const key = header.dataset.sort; sortDirection = sortKey === key && sortDirection === "asc" ? "desc" : "asc"; sortKey = key; render();
     document.querySelectorAll(".orders-table thead [data-sort]").forEach((cell) => cell.setAttribute("aria-sort", cell.dataset.sort === key ? (sortDirection === "asc" ? "ascending" : "descending") : "none"));
   });
-  el("orders-table-body")?.addEventListener("click", (event) => { const button = event.target.closest("[data-order-view]"); if (!button) return; selectedOrder = model.find((order) => order.id === button.dataset.orderView) || null; renderDetail(); });
-  el("clear-order-detail")?.addEventListener("click", () => { selectedOrder = null; renderDetail(); });
+  el("orders-table-body")?.addEventListener("click", (event) => { const button = event.target.closest("[data-order-view]"); if (!button) return; const order = model.find((item) => item.id === button.dataset.orderView); if (order) showOrderDetails(order); });
   el("order-items-table-body")?.addEventListener("change", refreshLines);
   el("order-items-table-body")?.addEventListener("input", refreshLines);
   el("order-items-table-body")?.addEventListener("click", (event) => { if (event.target.closest("[data-remove-order-item]")) { event.target.closest("[data-order-item-row]")?.remove(); if (!el("order-items-table-body").querySelector("[data-order-item-row]")) addItemRow(); refreshLines(); } });

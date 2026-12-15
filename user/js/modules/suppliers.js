@@ -1,5 +1,6 @@
 import { getSuppliers } from "../services/supplier.service.js";
 import { t } from "../i18n/i18n.js";
+import { showRecordDetails } from "./record-details-dialog.js";
 
 const PAGE_SIZES = new Set([10, 25, 50]);
 const SORT_LABELS = {
@@ -187,7 +188,6 @@ let page = 1;
 let pageSize = 10;
 let sortKey = "company";
 let sortDirection = "asc";
-let selectedSupplierId = null;
 let initialized = false;
 
 function filters() {
@@ -241,37 +241,12 @@ function updateSortIndicators() {
   });
 }
 
-function renderDetails(supplier = null) {
-  const panel = document.getElementById("supplier-detail-fields");
-  const message = document.getElementById("supplier-detail-message");
-  const clearButton = document.getElementById("clear-supplier-detail");
-  const title = document.getElementById("supplier-detail-title");
-  if (!panel || !message || !title) return;
-  if (!supplier) {
-    selectedSupplierId = null;
-    title.textContent = t("Détails du fournisseur");
-    panel.replaceChildren();
-    panel.hidden = true;
-    message.textContent = t("Sélectionnez un fournisseur pour afficher ses détails.");
-    message.hidden = false;
-    if (clearButton) clearButton.disabled = true;
-    return;
-  }
-  selectedSupplierId = supplier.id;
-  title.textContent = displaySupplierName(supplier);
-  const details = document.createElement("dl");
-  details.className = "record-detail-list supplier-detail-list";
-  for (const [label, value] of supplierDetailFields(supplier)) {
-    const term = document.createElement("dt");
-    term.textContent = t(label);
-    const detail = document.createElement("dd");
-    detail.textContent = label === "Entreprise" ? displaySupplierName(supplier) : value;
-    details.append(term, detail);
-  }
-  panel.replaceChildren(details);
-  panel.hidden = false;
-  message.hidden = true;
-  if (clearButton) clearButton.disabled = false;
+function showSupplierDetails(supplier) {
+  const fields = supplierDetailFields(supplier).map(([label, value]) => [
+    label,
+    label === "Entreprise" ? displaySupplierName(supplier) : value,
+  ]);
+  showRecordDetails({ title: displaySupplierName(supplier), fields });
 }
 
 function renderRows(pageRecords) {
@@ -329,10 +304,6 @@ function render() {
   if (size) size.value = String(pagination.pageSize);
   renderRows(pagination.records);
   updateSortIndicators();
-  if (selectedSupplierId) {
-    const selected = suppliers.find((supplier) => supplier.id === selectedSupplierId);
-    renderDetails(selected || null);
-  }
 }
 
 function setStatus(message, isError = false) {
@@ -411,12 +382,11 @@ export function initializeSuppliersModule() {
     });
   });
   document.getElementById("export-suppliers")?.addEventListener("click", exportFilteredSuppliers);
-  document.getElementById("clear-supplier-detail")?.addEventListener("click", () => renderDetails());
   document.addEventListener("click", (event) => {
     const button = event.target.closest("#suppliers [data-supplier-view]");
     if (!button) return;
     const supplier = suppliers.find((item) => item.id === button.dataset.supplierId);
-    if (supplier) renderDetails(supplier);
+    if (supplier) showSupplierDetails(supplier);
   });
   window.addEventListener("bizflow:data-changed", refreshSuppliers);
   setStatus("Chargement des fournisseurs…");

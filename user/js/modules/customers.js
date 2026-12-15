@@ -1,5 +1,6 @@
 import { getCustomers } from "../services/customer.service.js";
 import { formatDate, t } from "../i18n/i18n.js";
+import { showRecordDetails } from "./record-details-dialog.js";
 
 const PAGE_SIZES = new Set([10, 25, 50]);
 const SORT_LABELS = {
@@ -183,7 +184,6 @@ let page = 1;
 let pageSize = 10;
 let sortKey = "customer";
 let sortDirection = "asc";
-let selectedCustomerId = null;
 let initialized = false;
 
 function selectedCity() {
@@ -223,34 +223,9 @@ function updateSortIndicators() {
   });
 }
 
-function renderDetails(customer = null) {
-  const panel = document.getElementById("customer-detail-fields");
-  const message = document.getElementById("customer-detail-message");
-  const clearButton = document.getElementById("clear-customer-detail");
-  if (!panel || !message) return;
-  if (!customer) {
-    selectedCustomerId = null;
-    panel.replaceChildren();
-    panel.hidden = true;
-    message.hidden = false;
-    message.textContent = t("Sélectionnez un client pour afficher ses détails.");
-    if (clearButton) clearButton.disabled = true;
-    return;
-  }
-  selectedCustomerId = customer.id;
-  const details = document.createElement("dl");
-  details.className = "record-detail-list customer-detail-list";
-  for (const [label, value] of customerDetailFields(customer)) {
-    const term = document.createElement("dt");
-    term.textContent = t(label === "Nom" ? "Nom du client" : label);
-    const detail = document.createElement("dd");
-    detail.textContent = value;
-    details.append(term, detail);
-  }
-  panel.replaceChildren(details);
-  panel.hidden = false;
-  message.hidden = true;
-  if (clearButton) clearButton.disabled = false;
+function showCustomerDetails(customer) {
+  const fields = customerDetailFields(customer).map(([label, value]) => [label === "Nom" ? "Nom du client" : label, value]);
+  showRecordDetails({ title: displayCustomerName(customer), fields });
 }
 
 function renderRows(pageRecords) {
@@ -304,7 +279,6 @@ function render() {
   if (pageSizeSelect) pageSizeSelect.value = String(pagination.pageSize);
   renderRows(pagination.records);
   updateSortIndicators();
-  if (selectedCustomerId && !records.some((record) => record.id === selectedCustomerId)) renderDetails();
 }
 
 function setStatus(message, isError = false) {
@@ -334,7 +308,6 @@ export function refreshCustomers() {
   updateCityOptions();
   page = Math.min(page, Math.max(1, Math.ceil(records.length / pageSize)));
   render();
-  if (selectedCustomerId) renderDetails(records.find((record) => record.id === selectedCustomerId) || null);
 }
 
 function exportFilteredCustomers() {
@@ -385,12 +358,11 @@ export function initializeCustomersModule() {
     });
   });
   document.getElementById("export-customers")?.addEventListener("click", exportFilteredCustomers);
-  document.getElementById("clear-customer-detail")?.addEventListener("click", () => renderDetails());
   document.addEventListener("click", (event) => {
     const button = event.target.closest("#customers [data-customer-view]");
     if (!button) return;
     const customer = records.find((record) => cleanText(record.id) === button.dataset.customerId);
-    if (customer) renderDetails(customer);
+    if (customer) showCustomerDetails(customer);
   });
   window.addEventListener("bizflow:data-changed", refreshCustomers);
   setStatus("Chargement des clients…");

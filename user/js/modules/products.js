@@ -1,6 +1,7 @@
 import { getProducts } from "../services/product.service.js";
 import { getAllRecords } from "../services/data.service.js";
 import { formatCurrency, t } from "../i18n/i18n.js";
+import { showRecordDetails } from "./record-details-dialog.js";
 
 const PAGE_SIZES = new Set([10, 25, 50]);
 const SORT_LABELS = {
@@ -254,7 +255,6 @@ let page = 1;
 let pageSize = 10;
 let sortKey = "name";
 let sortDirection = "asc";
-let selectedProductId = null;
 let initialized = false;
 
 function filters() {
@@ -321,37 +321,8 @@ function updateSortIndicators() {
   });
 }
 
-function renderDetails(product = null) {
-  const panel = document.getElementById("product-detail-fields");
-  const message = document.getElementById("product-detail-message");
-  const clearButton = document.getElementById("clear-product-detail");
-  const title = document.getElementById("product-detail-title");
-  if (!panel || !message || !title) return;
-  if (!product) {
-    selectedProductId = null;
-    title.textContent = t("Détails du produit");
-    panel.replaceChildren();
-    panel.hidden = true;
-    message.textContent = t("Sélectionnez un produit pour afficher ses détails.");
-    message.hidden = false;
-    if (clearButton) clearButton.disabled = true;
-    return;
-  }
-  selectedProductId = product.id;
-    title.textContent = displayProductName(product);
-  const details = document.createElement("dl");
-  details.className = "record-detail-list product-detail-list";
-  for (const [label, value] of productDetailFields(product)) {
-    const term = document.createElement("dt");
-    term.textContent = t(label);
-    const detail = document.createElement("dd");
-    detail.textContent = value;
-    details.append(term, detail);
-  }
-  panel.replaceChildren(details);
-  panel.hidden = false;
-  message.hidden = true;
-  if (clearButton) clearButton.disabled = false;
+function showProductDetails(product) {
+  showRecordDetails({ title: displayProductName(product), fields: productDetailFields(product) });
 }
 
 function renderRows(pageRecords) {
@@ -412,7 +383,6 @@ function render() {
   if (size) size.value = String(pagination.pageSize);
   renderRows(pagination.records);
   updateSortIndicators();
-  if (selectedProductId && !products.some((product) => product.id === selectedProductId)) renderDetails();
 }
 
 function setStatus(message, isError = false) {
@@ -445,7 +415,6 @@ export function refreshProducts() {
   updateFilterOptions();
   page = Math.min(page, Math.max(1, Math.ceil(products.length / pageSize)));
   render();
-  if (selectedProductId) renderDetails(products.find((product) => product.id === selectedProductId) || null);
 }
 
 function exportFilteredProducts() {
@@ -495,12 +464,11 @@ export function initializeProductsModule() {
     });
   });
   document.getElementById("export-products")?.addEventListener("click", exportFilteredProducts);
-  document.getElementById("clear-product-detail")?.addEventListener("click", () => renderDetails());
   document.addEventListener("click", (event) => {
     const button = event.target.closest("#products [data-product-view]");
     if (!button) return;
     const product = products.find((item) => item.id === button.dataset.productId);
-    if (product) renderDetails(product);
+    if (product) showProductDetails(product);
   });
   window.addEventListener("bizflow:data-changed", refreshProducts);
   setStatus("Chargement des produits…");

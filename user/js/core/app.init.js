@@ -40,6 +40,11 @@ async function initializeUserAppOnce() {
   profileNames.forEach((element) => {
     element.textContent = session.displayName;
   });
+  const profileAvatar = document.querySelector(".navbar-profile-avatar");
+  if (profileAvatar) {
+    const displayName = String(session.displayName || "").trim().normalize("NFC");
+    profileAvatar.textContent = Array.from(displayName)[0]?.toLocaleUpperCase() || "";
+  }
   profileRoles.forEach((element) => {
     element.textContent = t("Utilisateur");
   });
