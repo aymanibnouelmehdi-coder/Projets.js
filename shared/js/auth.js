@@ -19,9 +19,22 @@
       const u = String(username || '').trim().toLowerCase();
       const account = ACCOUNTS.find((a) => a.username === u && a.password === password);
       if (!account) return null;
-      const session = { username: account.username, role: account.role, name: account.name, loginAt: new Date().toISOString() };
+      // Employee linked by the Admin (shared/js/account-links.js), only if it is verified.
+      const employeeId = BF.accountLinks ? BF.accountLinks.resolve(account.username) : null;
+      const session = {
+        username: account.username,
+        role: account.role,
+        name: account.name,
+        loginAt: new Date().toISOString(),
+        ...(employeeId ? { employeeId } : {}),
+      };
       localStorage.setItem(SESSION_KEY, JSON.stringify(session));
       return session;
+    },
+
+    /** Public list of accounts (never exposes passwords). */
+    accounts() {
+      return ACCOUNTS.map(({ username, role, name }) => ({ username, role, name }));
     },
 
     logout() { localStorage.removeItem(SESSION_KEY); },

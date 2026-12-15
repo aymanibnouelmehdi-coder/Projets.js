@@ -21,6 +21,7 @@
       employees: CRUD,
       orders: CRUD,
       data: ['export', 'reset'],
+      accounts: ['read', 'update'],
     },
     user: {
       dashboard: ['read'],

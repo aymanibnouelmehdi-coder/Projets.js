@@ -73,6 +73,8 @@
     },
 
     deleteBlocker(r) {
+      const account = BF.accountLinks.accountOf(r.id);
+      if (account) return `${fullName(r)} est associé au compte « ${account} ». Dissociez-le d’abord (Comptes utilisateurs).`;
       const n = ordersOf(r.id).length;
       return n ? `${fullName(r)} a traité ${n} commande(s). Réattribuez-les avant de supprimer cet employé.` : null;
     },

@@ -6,8 +6,8 @@
   const session = BF.auth.guard('admin', '../index.html');
   if (!session) return;
 
-  const ROUTES = ['dashboard', 'customers', 'products', 'suppliers', 'employees', 'orders'];
-  const TITLES = { dashboard: 'Tableau de bord', customers: 'Clients', products: 'Produits', suppliers: 'Fournisseurs', employees: 'Employés', orders: 'Commandes' };
+  const ROUTES = ['dashboard', 'customers', 'products', 'suppliers', 'employees', 'orders', 'accounts'];
+  const TITLES = { accounts: 'Comptes utilisateurs', dashboard: 'Tableau de bord', customers: 'Clients', products: 'Produits', suppliers: 'Fournisseurs', employees: 'Employés', orders: 'Commandes' };
 
   const view = document.getElementById('view');
   const sidebar = document.getElementById('sidebar');
@@ -75,6 +75,8 @@
 
     if (page === 'dashboard') {
       BF.adminDashboard.render(view);
+    } else if (page === 'accounts') {
+      BF.adminAccounts.render(view);
     } else {
       const ctrl = BF.crud.render(view, BF.adminPages[page]);
       if (sessionStorage.getItem('bizflow_open_create')) {
