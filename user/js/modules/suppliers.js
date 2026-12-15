@@ -1,6 +1,7 @@
 import { getSuppliers } from "../services/supplier.service.js";
 import { t } from "../i18n/i18n.js";
 import { showRecordDetails } from "./record-details-dialog.js";
+import { exportPdf } from "./pdf-export.js";
 
 const PAGE_SIZES = new Set([10, 25, 50]);
 const SORT_LABELS = {
@@ -160,6 +161,18 @@ export function buildSuppliersCsv(records) {
     ]),
   ];
   return `\uFEFF${rows.map((row) => row.map(csvCell).join(",")).join("\r\n")}`;
+}
+
+export function buildSuppliersPdf(records) {
+  return {
+    filename: "fournisseurs",
+    title: t("Liste des fournisseurs"),
+    headers: ["Entreprise", "Personne de contact", "E-mail", "Téléphone", "Adresse", "Ville", "Catégorie", "Statut"].map((label) => t(label)),
+    rows: records.map((supplier) => [
+      supplier.company, supplier.contact, supplier.email, supplier.phone,
+      supplier.address, supplier.city, supplier.category, supplierStatusLabel(supplier.status),
+    ]),
+  };
 }
 
 function setEmptyRow(message) {
@@ -350,6 +363,10 @@ function exportFilteredSuppliers() {
   window.setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
+function exportFilteredSuppliersPdf() {
+  exportPdf(buildSuppliersPdf(filteredSuppliers));
+}
+
 export function initializeSuppliersModule() {
   if (initialized) return;
   initialized = true;
@@ -382,6 +399,7 @@ export function initializeSuppliersModule() {
     });
   });
   document.getElementById("export-suppliers")?.addEventListener("click", exportFilteredSuppliers);
+  document.getElementById("export-suppliers-pdf")?.addEventListener("click", exportFilteredSuppliersPdf);
   document.addEventListener("click", (event) => {
     const button = event.target.closest("#suppliers [data-supplier-view]");
     if (!button) return;

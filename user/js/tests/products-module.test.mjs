@@ -161,6 +161,11 @@ assert.ok(csv.includes('"REF-""A"""'));
 assert.ok(csv.includes('"Dalle Full HD, finition ""pro""\nformat 24 pouces"'));
 assert.ok(csv.includes('"Atlas Bureau"'));
 assert.ok(!csv.includes("Clavier mécanique"), "CSV exports filtered products across all pages only");
+const pdf = module.buildProductsPdf(exportRows);
+assert.equal(pdf.filename, "produits");
+assert.equal(pdf.rows.length, 1, "PDF rows use the same filtered product set as CSV");
+assert.equal(pdf.rows[0][0], "Écran, 24 pouces");
+assert.match(String(pdf.rows[0][4]), /MAD/);
 
 assert.equal(productService.createProduct({ name: "New", sku: "NEW", price: 1, stock: 1, minStock: 1, supplierId: "SUP-1" }).error, "PERMISSION_DENIED");
 assert.equal(productService.updateProduct("P1", { price: 0 }).error, "PERMISSION_DENIED");

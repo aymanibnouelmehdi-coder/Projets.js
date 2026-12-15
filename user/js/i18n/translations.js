@@ -50,5 +50,17 @@ Object.assign(en, { 'Ce client ne peut pas être supprimé car des commandes lui
 Object.assign(ar, { 'Ce client ne peut pas être supprimé car des commandes lui sont associées.': 'لا يمكن حذف العميل لارتباطه بطلبات.', "Cette action n'est pas autorisée.": 'هذا الإجراء غير مسموح به.', 'Cet employé ne peut pas être supprimé car des commandes lui sont associées.': 'لا يمكن حذف الموظف لارتباطه بطلبات.', 'Ce produit ne peut pas être supprimé car il apparaît dans des commandes.': 'لا يمكن حذف المنتج لظهوره في طلبات.', 'Ce fournisseur ne peut pas être supprimé car des produits lui sont associés.': 'لا يمكن حذف المورد لارتباط منتجات به.', "EMPLOYEE_ID_UNAVAILABLE : aucun profil employé n'est associé à ce compte.": 'EMPLOYEE_ID_UNAVAILABLE: لا يوجد ملف موظف مرتبط بهذا الحساب.' });
 Object.assign(en, { 'Entité inconnue: {entityName}.': 'Unknown entity: {entityName}.' });
 Object.assign(ar, { 'Entité inconnue: {entityName}.': 'كيان غير معروف: {entityName}.' });
+Object.assign(en, {
+  'Exporter en PDF': 'Export as PDF',
+  'Imprimer / Enregistrer en PDF': 'Print / Save as PDF',
+  'Le PDF est prêt. Choisissez « Enregistrer au format PDF » dans la boîte d’impression.': 'The PDF is ready. Choose “Save as PDF” in the print dialog.',
+  'Généré le {date}': 'Generated on {date}',
+});
+Object.assign(ar, {
+  'Exporter en PDF': 'تصدير PDF',
+  'Imprimer / Enregistrer en PDF': 'طباعة / حفظ كملف PDF',
+  'Le PDF est prêt. Choisissez « Enregistrer au format PDF » dans la boîte d’impression.': 'ملف PDF جاهز. اختر «حفظ بتنسيق PDF» من نافذة الطباعة.',
+  'Généré le {date}': 'تم الإنشاء في {date}',
+});
 const fr = Object.keys(en).reduce((result, key) => (result[key] = key, result), {});
 export const translations = Object.freeze({ fr: Object.freeze(fr), en: Object.freeze(en), ar: Object.freeze(ar) });

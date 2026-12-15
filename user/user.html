@@ -334,7 +334,10 @@
               <p>Consultez, recherchez et exportez les informations des clients.</p>
             </div>
             <p class="module-count" aria-live="polite">Clients correspondants : <strong id="customers-count">—</strong></p>
-            <button class="export-action btn btn-outline-secondary" id="export-customers" type="button">Exporter en CSV</button>
+            <div class="module-export-actions">
+              <button class="export-action btn btn-outline-secondary" id="export-customers" type="button">Exporter en CSV</button>
+              <button class="export-action btn btn-outline-secondary" id="export-customers-pdf" type="button" title="Imprimer / Enregistrer en PDF">Exporter en PDF</button>
+            </div>
           </header>
 
           <form class="module-filters toolbar" role="search" aria-label="Rechercher des clients">
@@ -395,7 +398,10 @@
               <p>Consultez, recherchez et exportez les informations des produits.</p>
             </div>
             <p class="module-count" aria-live="polite">Produits correspondants : <strong id="products-count">—</strong></p>
-            <button class="export-action btn btn-outline-secondary" id="export-products" type="button">Exporter en CSV</button>
+            <div class="module-export-actions">
+              <button class="export-action btn btn-outline-secondary" id="export-products" type="button">Exporter en CSV</button>
+              <button class="export-action btn btn-outline-secondary" id="export-products-pdf" type="button" title="Imprimer / Enregistrer en PDF">Exporter en PDF</button>
+            </div>
           </header>
 
           <form class="module-filters toolbar" role="search" aria-label="Rechercher des produits">
@@ -464,7 +470,10 @@
           <header class="module-header">
             <div><h2 id="suppliers-title">Fournisseurs</h2><p>Consultez, recherchez et exportez les informations des fournisseurs.</p></div>
             <p class="module-count" aria-live="polite">Fournisseurs correspondants : <strong id="suppliers-count">—</strong></p>
-            <button class="export-action btn btn-outline-secondary" id="export-suppliers" type="button">Exporter en CSV</button>
+            <div class="module-export-actions">
+              <button class="export-action btn btn-outline-secondary" id="export-suppliers" type="button">Exporter en CSV</button>
+              <button class="export-action btn btn-outline-secondary" id="export-suppliers-pdf" type="button" title="Imprimer / Enregistrer en PDF">Exporter en PDF</button>
+            </div>
           </header>
 
           <form class="module-filters toolbar" role="search" aria-label="Rechercher des fournisseurs">
@@ -520,7 +529,10 @@
             <div><h2 id="orders-title">Commandes</h2><p>Consultez les commandes et suivez leur statut.</p></div>
             <p class="module-count">Commandes correspondantes : <strong id="orders-count">—</strong></p>
             <button class="primary-action create-order-action btn btn-primary" id="create-order-action" type="button" data-action="open-create-order" data-target="create-order-section">Créer une commande</button>
-            <button class="export-action btn btn-outline-secondary" id="export-orders" type="button">Exporter en CSV</button>
+            <div class="module-export-actions">
+              <button class="export-action btn btn-outline-secondary" id="export-orders" type="button">Exporter en CSV</button>
+              <button class="export-action btn btn-outline-secondary" id="export-orders-pdf" type="button" title="Imprimer / Enregistrer en PDF">Exporter en PDF</button>
+            </div>
           </header>
           <form class="module-filters toolbar" role="search" aria-label="Rechercher des commandes">
             <div class="filter-field"><label for="orders-search">Numéro de commande ou client</label><input id="orders-search" name="orders-search" type="search" placeholder="Rechercher une commande"></div>

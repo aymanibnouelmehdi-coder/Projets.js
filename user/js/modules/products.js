@@ -2,6 +2,7 @@ import { getProducts } from "../services/product.service.js";
 import { getAllRecords } from "../services/data.service.js";
 import { formatCurrency, t } from "../i18n/i18n.js";
 import { showRecordDetails } from "./record-details-dialog.js";
+import { exportPdf } from "./pdf-export.js";
 
 const PAGE_SIZES = new Set([10, 25, 50]);
 const SORT_LABELS = {
@@ -215,6 +216,19 @@ export function buildProductsCsv(products) {
     ]),
   ];
   return `\uFEFF${rows.map((row) => row.map(csvCell).join(",")).join("\r\n")}`;
+}
+
+export function buildProductsPdf(products) {
+  return {
+    filename: "produits",
+    title: t("Liste des produits"),
+    headers: ["Produit", "SKU / Référence", "Catégorie", "Description", "Prix", "Stock disponible", "Stock minimum", "Fournisseur", "Statut du stock"].map((label) => t(label)),
+    rows: products.map((product) => [
+      product.name, product.sku, product.category, product.description,
+      product.price === null ? "" : currencyFormat.format(product.price), product.stock ?? "", product.minimumStock ?? "",
+      product.supplierName, productStockStatusLabel(product.stockStatus),
+    ]),
+  };
 }
 
 function displayValue(value) {
@@ -432,6 +446,10 @@ function exportFilteredProducts() {
   window.setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
+function exportFilteredProductsPdf() {
+  exportPdf(buildProductsPdf(filteredProducts));
+}
+
 export function initializeProductsModule() {
   if (initialized) return;
   initialized = true;
@@ -464,6 +482,7 @@ export function initializeProductsModule() {
     });
   });
   document.getElementById("export-products")?.addEventListener("click", exportFilteredProducts);
+  document.getElementById("export-products-pdf")?.addEventListener("click", exportFilteredProductsPdf);
   document.addEventListener("click", (event) => {
     const button = event.target.closest("#products [data-product-view]");
     if (!button) return;

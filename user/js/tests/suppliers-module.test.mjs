@@ -137,6 +137,10 @@ assert.ok(csv.includes('"Équipement, Maroc"'));
 assert.ok(csv.includes('"Salma ""Soso"" El Amrani"'));
 assert.ok(csv.includes('"12 Rue Verte\nBâtiment A"'));
 assert.ok(!csv.includes("Tech Nova"), "CSV exports only filtered supplier records");
+const pdf = module.buildSuppliersPdf(exportRecords);
+assert.equal(pdf.filename, "fournisseurs");
+assert.equal(pdf.rows.length, 1, "PDF rows use the same filtered supplier set as CSV");
+assert.equal(pdf.rows[0][0], "Équipement, Maroc");
 
 assert.equal(supplierService.createSupplier({ companyName: "X", contactName: "Y" }).error, "PERMISSION_DENIED");
 assert.equal(supplierService.updateSupplier("S1", { city: "Rabat" }).error, "PERMISSION_DENIED");

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {
   normalizeOrder, filterOrders, sortOrders, paginateOrders, orderDetailFields,
-  canCreateOrders, calculateDraftLine,
+  canCreateOrders, calculateDraftLine, buildOrdersPdf,
 } from "../modules/orders.js";
 
 const customers = [
@@ -33,6 +33,12 @@ assert.equal(paginateOrders(orders, 10, 10).records.length, 3);
 assert.deepEqual(paginateOrders([], 7, 50), { records: [], currentPage: 0, totalPages: 0, pageSize: 50 });
 assert.ok(orderDetailFields(orders[0]).some(([label, value]) => label === "N° de commande" && value === "ORD-002"));
 assert.ok(!orderDetailFields(orders[1]).some(([label]) => label === "Employé"), "Foreign employee details remain hidden");
+const filteredOrders = filterOrders(orders, { search: "élODIE" });
+const ordersPdf = buildOrdersPdf(filteredOrders);
+assert.equal(ordersPdf.filename, "commandes");
+assert.equal(ordersPdf.rows.length, 1, "PDF rows respect the active order filter");
+assert.equal(ordersPdf.rows[0][1], "Élodie Martin");
+assert.ok(ordersPdf.rows[0][6].includes("Clavier"));
 
 assert.equal(canCreateOrders({ role: "user" }), false);
 assert.equal(canCreateOrders({ role: "user", employeeId: "" }), false);

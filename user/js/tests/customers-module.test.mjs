@@ -108,6 +108,11 @@ assert.ok(csv.includes('"École Horizon"'));
 assert.ok(csv.includes('"Horizon, SARL"'));
 assert.ok(csv.includes('"12 Rue ""Verte""\nBâtiment B"'));
 assert.ok(!csv.includes("Amine Benali"), "CSV contains only the filtered customer records");
+const pdf = module.buildCustomersPdf(filteredForExport);
+assert.equal(pdf.filename, "clients");
+assert.equal(pdf.rows.length, 2, "PDF rows use the same filtered customer set as CSV");
+assert.equal(pdf.rows[0][0], "École Horizon");
+assert.ok(!pdf.rows.flat().includes("Amine Benali"));
 
 assert.equal(customerService.createCustomer({ firstName: "N", lastName: "B", email: "n@example.ma" }).error, "PERMISSION_DENIED");
 assert.equal(customerService.updateCustomer("C1", { city: "Rabat" }).error, "PERMISSION_DENIED");

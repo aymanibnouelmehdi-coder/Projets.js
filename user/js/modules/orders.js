@@ -4,6 +4,7 @@ import { getProducts } from "../services/product.service.js";
 import { getCurrentSession } from "../services/auth.service.js";
 import { formatCurrency, formatDate, formatNumber, t } from "../i18n/i18n.js";
 import { showRecordDetails } from "./record-details-dialog.js";
+import { exportPdf } from "./pdf-export.js";
 
 const PAGE_SIZES = new Set([10, 25, 50]);
 const SORT_FIELDS = new Set(["orderNumber", "customer", "employee", "date", "total", "paymentStatus", "status"]);
@@ -221,6 +222,24 @@ export function buildOrdersCsv(orders) {
   return "\uFEFF" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
 }
 
+export function buildOrdersPdf(orders) {
+  return {
+    filename: "commandes",
+    title: t("Liste des commandes"),
+    headers: ["N° de commande", "Client", "Date", "Total", "Paiement", "Statut", "Articles"].map((label) => t(label)),
+    rows: orders.map((order) => [
+      order.orderNumber,
+      order.customerName,
+      order.date ? dateFormat.format(order.date) : "",
+      order.total === null ? "" : money.format(order.total),
+      statusLabel(order.paymentStatus),
+      statusLabel(order.status),
+      order.items.map((item) => text(item?.productName) || products.find((product) => product.id === item?.productId)?.name || t("Produit indisponible"))
+        .join("; "),
+    ]),
+  };
+}
+
 function exportFilteredOrders() {
   const blob = new Blob([buildOrdersCsv(filteredOrders)], { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);
@@ -234,6 +253,10 @@ function exportFilteredOrders() {
   link.click();
   link.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+function exportFilteredOrdersPdf() {
+  exportPdf(buildOrdersPdf(filteredOrders));
 }
 
 function setupItemForm() {
@@ -353,6 +376,7 @@ export function initializeOrdersModule() {
   el("add-order-product")?.addEventListener("click", addItemRow);
   el("create-order-form")?.addEventListener("submit", submitForm);
   el("export-orders")?.addEventListener("click", exportFilteredOrders);
+  el("export-orders-pdf")?.addEventListener("click", exportFilteredOrdersPdf);
   el("cancel-create-order")?.addEventListener("click", () => resetDraftForm());
   document.querySelector('[data-action="back-to-orders"]')?.addEventListener("click", () => resetDraftForm());
   window.addEventListener("bizflow:data-changed", refreshModel);

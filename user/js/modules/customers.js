@@ -1,6 +1,7 @@
 import { getCustomers } from "../services/customer.service.js";
 import { formatDate, t } from "../i18n/i18n.js";
 import { showRecordDetails } from "./record-details-dialog.js";
+import { exportPdf } from "./pdf-export.js";
 
 const PAGE_SIZES = new Set([10, 25, 50]);
 const SORT_LABELS = {
@@ -152,6 +153,19 @@ export function buildCustomersCsv(records) {
     ]),
   ];
   return `\uFEFF${rows.map((row) => row.map(csvCell).join(",")).join("\r\n")}`;
+}
+
+export function buildCustomersPdf(records) {
+  return {
+    filename: "clients",
+    title: t("Liste des clients"),
+    headers: ["Nom", "E-mail", "Téléphone", "Entreprise", "Adresse", "Ville", "Date d'inscription"].map((label) => t(label)),
+    rows: records.map((customer) => [
+      customerName(customer), cleanText(customer?.email), cleanText(customer?.phone),
+      customerCompany(customer), customerAddress(customer), cleanText(customer?.city),
+      customerRegistrationDate(customer) ? formatCustomerDate(customerRegistrationDate(customer)) : "",
+    ]),
+  };
 }
 
 function displayValue(value) {
@@ -326,6 +340,10 @@ function exportFilteredCustomers() {
   window.setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
+function exportFilteredCustomersPdf() {
+  exportPdf(buildCustomersPdf(filteredRecords));
+}
+
 export function initializeCustomersModule() {
   if (initialized) return;
   initialized = true;
@@ -358,6 +376,7 @@ export function initializeCustomersModule() {
     });
   });
   document.getElementById("export-customers")?.addEventListener("click", exportFilteredCustomers);
+  document.getElementById("export-customers-pdf")?.addEventListener("click", exportFilteredCustomersPdf);
   document.addEventListener("click", (event) => {
     const button = event.target.closest("#customers [data-customer-view]");
     if (!button) return;
