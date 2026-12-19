@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="../shared/css/variables.css">
   <link rel="stylesheet" href="../shared/css/layout.css">
   <link rel="stylesheet" href="../shared/css/components.css">
+  <link rel="stylesheet" href="../shared/css/global-search.css">
   <link rel="stylesheet" href="css/user.css">
   <title>BizFlow - Espace utilisateur</title>
 </head>
@@ -78,6 +79,9 @@
 
     <div class="user-workspace">
       <header class="user-navbar">
+        <!-- Global search: shared component, same as the Admin space (shared/js/global-search.js) -->
+        <div id="global-search"></div>
+
         <div class="navbar-tools">
           <div class="language-selector">
             <label for="workspace-language">Langue</label>
@@ -805,6 +809,29 @@
   <script src="../shared/js/auth.js"></script>
   <script src="../shared/js/permissions.js"></script>
   <script src="../shared/js/orders-service.js"></script>
+  <!-- Shared language engine (texts of shared components only; the page itself uses js/i18n) -->
+  <script src="../shared/js/i18n.js"></script>
+  <script src="../shared/js/translations.js"></script>
+  <script src="../shared/js/global-search.js"></script>
+  <script>
+    /* Global search → open the section and filter it with the chosen record. */
+    (function () {
+      var SECTION_SEARCH = { customers: 'customers-search', products: 'products-search', suppliers: 'suppliers-search', orders: 'orders-search' };
+      BF.globalSearch.mount(document.getElementById('global-search'), {
+        onSelect: function (result) {
+          location.hash = result.entity;
+          setTimeout(function () {
+            var input = document.getElementById(SECTION_SEARCH[result.entity]);
+            if (!input) return;
+            input.value = result.title;
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+            input.focus();
+          }, 80);
+        },
+      });
+    })();
+  </script>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>

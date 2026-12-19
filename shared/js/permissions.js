@@ -28,7 +28,8 @@
 
   class PermissionError extends Error {
     constructor(resource, action) {
-      super(`Action non autorisée : ${action} sur ${resource}.`);
+      super(BF.i18n ? BF.i18n.t('Action non autorisée : {action} sur {resource}.', { action, resource })
+        : `Action non autorisée : ${action} sur ${resource}.`);
       this.name = 'PermissionError';
       this.code = 'PERMISSION_DENIED';
       this.resource = resource;

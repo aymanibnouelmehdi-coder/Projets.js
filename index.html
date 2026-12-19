@@ -3,54 +3,94 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    try {
+      if (localStorage.getItem('bizflow_user_theme') === 'dark') {
+        document.documentElement.dataset.theme = 'dark';
+        document.documentElement.dataset.bsTheme = 'dark';
+      }
+      if (localStorage.getItem('bizflow_language') === 'ar') document.documentElement.dir = 'rtl';
+    } catch (e) { /* preferences are optional */ }
+  </script>
   <title>BizFlow — Connexion</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link id="bootstrap-css" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="shared/css/variables.css">
   <link rel="stylesheet" href="shared/css/layout.css">
   <link rel="stylesheet" href="shared/css/components.css">
+  <style>
+    .auth-language { position: fixed; top: 16px; inset-inline-end: 16px; width: 130px; }
+    html[data-theme="dark"] .auth-page { background: var(--theme-background); }
+    html[data-theme="dark"] .auth-card { --bs-card-bg: var(--theme-surface); --bs-card-border-color: var(--theme-border); }
+    html[data-theme="dark"] .btn-primary { --bs-btn-color: #0B1220; --bs-btn-hover-color: #0B1220; }
+  </style>
 </head>
 <body>
+  <label for="language" class="visually-hidden" data-i18n>Langue</label>
+  <select id="language" class="form-select auth-language" data-language-select></select>
+
   <main class="auth-page">
     <div class="card auth-card p-4 p-md-5">
       <div class="d-flex align-items-center gap-3 mb-4">
         <div class="brand-logo" id="logo"></div>
         <span class="fs-4 fw-bold">BizFlow</span>
       </div>
-      <h1 class="h5 fw-bold mb-1">Connexion</h1>
-      <p class="text-secondary mb-4">Accédez à votre espace de gestion.</p>
+      <h1 class="h5 fw-bold mb-1" data-i18n>Connexion</h1>
+      <p class="text-secondary mb-4" data-i18n>Accédez à votre espace de gestion.</p>
 
+      <div id="file-warning" class="alert alert-warning small" role="alert" hidden></div>
       <div id="error" class="alert alert-danger py-2 small" role="alert" hidden></div>
 
       <form id="login-form" class="d-grid gap-3" novalidate>
         <div>
-          <label class="form-label" for="username">Identifiant</label>
-          <input class="form-control" id="username" name="username" autocomplete="username" required>
+          <label class="form-label" for="username" data-i18n>Identifiant</label>
+          <input class="form-control" id="username" name="username" autocomplete="username" dir="ltr" required>
         </div>
         <div>
-          <label class="form-label" for="password">Mot de passe</label>
-          <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required>
+          <label class="form-label" for="password" data-i18n>Mot de passe</label>
+          <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" dir="ltr" required>
         </div>
-        <button class="btn btn-primary py-2" type="submit">Se connecter</button>
+        <button class="btn btn-primary py-2" type="submit" data-i18n>Se connecter</button>
       </form>
 
       <div class="auth-demo small text-secondary mt-4 pt-3 border-top">
-        Comptes de démonstration :<br>
+        <span data-i18n>Comptes de démonstration :</span><br>
         Admin : <code>admin</code> / <code>admin123</code><br>
         User : <code>user</code> / <code>user123</code>
       </div>
     </div>
   </main>
 
+  <script src="shared/js/i18n.js"></script>
+  <script src="shared/js/translations.js"></script>
   <script src="shared/js/utils.js"></script>
   <script src="shared/js/account-links.js"></script>
   <script src="shared/js/auth.js"></script>
   <script>
     (function () {
+      const t = (k, v) => BF.i18n.t(k, v);
       document.getElementById('logo').innerHTML = BF.icon('logo');
       const errorBox = document.getElementById('error');
-      const showError = (msg) => { errorBox.textContent = msg; errorBox.hidden = false; };
+      let errorKey = null;
+      const showError = (key) => { errorKey = key; errorBox.textContent = t(key); errorBox.hidden = false; };
+
+      // The User space uses JavaScript modules, which browsers block on file:// pages.
+      const fileWarning = document.getElementById('file-warning');
+      const showFileWarning = () => {
+        if (location.protocol !== 'file:') return;
+        fileWarning.textContent = t('Page ouverte comme fichier : l’espace User ne fonctionnera pas. Lancez un serveur local (extension « Live Server » de VS Code, ou « python3 -m http.server ») puis ouvrez http://localhost.');
+        fileWarning.hidden = false;
+      };
+
+      BF.i18n.init();
+      document.title = `BizFlow — ${t('Connexion')}`;
+      showFileWarning();
+      window.addEventListener('bizflow:language-changed', () => {
+        document.title = `BizFlow — ${t('Connexion')}`;
+        showFileWarning();
+        if (errorKey) errorBox.textContent = t(errorKey);
+      });
 
       if (new URLSearchParams(location.search).has('denied')) {
         showError("Accès refusé : votre rôle ne permet pas d'ouvrir cet espace.");

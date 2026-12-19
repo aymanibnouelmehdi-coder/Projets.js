@@ -1,9 +1,170 @@
 /* =========================================================
-   BizFlow Admin — space-specific tweaks only.
+   BizFlow Admin — space-specific layout.
    Colors, buttons, tables… come from shared/css (Design System).
+   The top bar copies the User space (user/css/user.css) so both
+   spaces look the same: same classes, sizes and theme button.
    ========================================================= */
 .main:focus { outline: none; }
 .min-w-0 { min-width: 0; }
+.cell-id { white-space: nowrap; }
 .sidebar__link .icon { width: 18px; height: 18px; }
 #reset-data:hover { background: rgba(220, 38, 38, 0.18); color: #FECACA; }
-.cell-id { white-space: nowrap; }
+
+/* ---------- Brand (same as the User sidebar) ---------- */
+.brand-copy { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.brand-description { font-size: 12px; color: rgba(204, 251, 241, 0.62); }
+
+/* ---------- Workspace = top bar + page ---------- */
+.admin-workspace {
+  min-width: 0;
+  min-height: 100vh;
+  margin-inline-start: var(--sidebar-width);
+  display: flex;
+  flex-direction: column;
+}
+.admin-app .main {
+  margin: 0;
+  width: 100%;
+  max-width: 1600px;
+  margin-inline: auto;
+  padding: var(--space-8, 32px);
+}
+
+/* ---------- Top bar (copied from the User space) ---------- */
+.user-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  min-height: var(--navbar-height);
+  align-items: center;
+  gap: var(--space-4, 16px);
+  padding: 0 var(--space-8, 32px);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 3%);
+}
+.navbar-tools {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-end;
+  margin-inline-start: auto;
+  gap: var(--space-3, 12px);
+}
+.language-selector select { min-height: 40px; width: 124px; }
+
+.theme-toggle {
+  display: inline-grid;
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control, 10px);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.theme-toggle:hover { border-color: var(--color-primary-light); background: var(--color-secondary-surface, #F1F5F9); }
+.theme-toggle:focus-visible { outline: 3px solid var(--theme-focus, rgb(20 184 166 / 45%)); outline-offset: 2px; }
+.theme-toggle .icon, .theme-icon { width: 19px; height: 19px; }
+.theme-icon-sun { display: none; }
+html[data-theme="dark"] .theme-icon-moon { display: none; }
+html[data-theme="dark"] .theme-icon-sun { display: block; }
+
+.navbar-profile {
+  display: flex;
+  flex: 0 0 auto;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px 4px 6px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control, 10px);
+  background: var(--color-surface);
+}
+.navbar-profile-avatar {
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(15 118 110 / 12%);
+  border-radius: 50%;
+  background: var(--color-primary-100);
+  color: var(--color-primary-dark);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.navbar-profile-copy { display: flex; min-width: 0; flex-direction: column; gap: 2px; line-height: 1.2; }
+.navbar-profile-name { max-width: 160px; overflow: hidden; color: var(--color-text); font-size: 0.8125rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.navbar-profile-role { color: var(--color-text-muted); font-size: 0.6875rem; }
+
+/* Menu button: only on small screens, inside the top bar. */
+.admin-app .sidebar-toggle { display: none !important; position: static; }
+
+@media (max-width: 960px) {
+  .admin-workspace { margin-inline-start: 0; }
+  .admin-app .sidebar-toggle { display: inline-grid !important; }
+  .admin-app .main { padding: 20px 16px 28px; }
+  .user-navbar { padding: 0 12px; gap: 8px; }
+  .navbar-profile-copy { display: none; }
+  .navbar-profile { padding: 3px; }
+  .language-selector select { width: 96px; }
+}
+@media (max-width: 560px) {
+  .user-navbar { flex-wrap: wrap; padding: 10px 12px; }
+  .admin-app .global-search { order: 3; flex-basis: 100%; max-width: none; }
+}
+
+/* ---------- Right-to-left (Arabic) ---------- */
+html[dir="rtl"] .admin-app .sidebar { inset: 0 0 0 auto; }
+html[dir="rtl"] .admin-app .sidebar__link.is-active { box-shadow: inset -3px 0 0 var(--color-primary-light); }
+html[dir="rtl"] .admin-app .sidebar__link { text-align: right; }
+html[dir="rtl"] .admin-app .sidebar__count { margin-left: 0; margin-right: auto; }
+html[dir="rtl"] .toolbar .search .icon { left: auto; right: 12px; }
+html[dir="rtl"] .toolbar .search .form-control { padding-left: 12px; padding-right: 36px; }
+html[dir="rtl"] .navbar-profile { padding: 4px 6px 4px 10px; }
+@media (max-width: 960px) {
+  html[dir="rtl"] .admin-app .sidebar { transform: translateX(100%); }
+  html[dir="rtl"] .admin-app .sidebar.is-open { transform: none; }
+}
+
+/* ---------- Dark mode (same tokens as the User space) ---------- */
+html[data-theme="dark"] body { background: var(--theme-background); color: var(--theme-text-primary); }
+html[data-theme="dark"] .admin-app .sidebar { background: var(--theme-sidebar); border-inline-end: 1px solid var(--theme-border); }
+html[data-theme="dark"] .user-navbar { background: var(--theme-surface); border-color: var(--theme-border); box-shadow: none; }
+html[data-theme="dark"] .card {
+  --bs-card-bg: var(--theme-surface);
+  --bs-card-cap-bg: var(--theme-surface);
+  --bs-card-border-color: var(--theme-border);
+}
+html[data-theme="dark"] .btn-primary {
+  --bs-btn-color: #0B1220;
+  --bs-btn-hover-color: #0B1220;
+  --bs-btn-active-color: #0B1220;
+  --bs-btn-disabled-color: #0B1220;
+}
+html[data-theme="dark"] .btn-outline-secondary {
+  --bs-btn-color: var(--theme-text-primary);
+  --bs-btn-bg: var(--theme-surface);
+  --bs-btn-border-color: var(--theme-border);
+  --bs-btn-hover-bg: var(--theme-accent-surface);
+  --bs-btn-hover-color: var(--theme-accent-bright);
+  --bs-btn-active-bg: var(--theme-accent-surface);
+}
+html[data-theme="dark"] .badge-soft.success { background: var(--theme-success-surface); color: var(--theme-success); }
+html[data-theme="dark"] .badge-soft.warning { background: var(--theme-warning-surface); color: var(--theme-warning); }
+html[data-theme="dark"] .badge-soft.danger  { background: var(--theme-danger-surface);  color: var(--theme-danger); }
+html[data-theme="dark"] .badge-soft.info    { background: var(--theme-info-surface);    color: var(--theme-info); }
+html[data-theme="dark"] .badge-soft.neutral { background: var(--theme-surface-muted);   color: var(--theme-text-secondary); }
+html[data-theme="dark"] .hbar { background: var(--theme-surface-muted); }
+html[data-theme="dark"] .chart-tooltip { background: var(--theme-text-primary); color: var(--theme-background); }
+html[data-theme="dark"] .modal-content,
+html[data-theme="dark"] .toast { background: var(--theme-surface-raised); color: var(--theme-text-primary); }
+html[data-theme="dark"] .navbar-profile-avatar { background: var(--theme-accent-surface); color: var(--theme-accent-bright); border-color: var(--theme-border); }

@@ -3,6 +3,7 @@
   'use strict';
   const BF = window.BF;
   const esc = BF.utils.escape;
+  const t = (key, values) => BF.i18n.t(key, values);
   const DEPARTMENTS = ['Ventes', 'Logistique', 'Finance', 'Service client', 'Direction'];
   const fullName = (r) => [r.firstName, r.lastName].filter(Boolean).join(' ') || r.name || r.id;
   const ordersOf = (id) => BF.storage.all('orders').filter((o) => o.employeeId === id);
@@ -27,7 +28,7 @@
           </div>`,
       },
       { key: 'position', label: 'Poste' },
-      { key: 'department', label: 'Département', render: (r) => BF.ui.badge(r.department, 'primary') },
+      { key: 'department', label: 'Département', render: (r) => BF.ui.badge(t(r.department), 'primary') },
       { key: 'salary', label: 'Salaire', className: 'text-end', render: (r) => BF.utils.money(r.salary) },
       { key: 'hireDate', label: 'Embauche', render: (r) => BF.utils.date(r.hireDate) },
     ],
@@ -39,7 +40,7 @@
       { label: 'Email', value: (r) => r.email },
       { label: 'Téléphone', value: (r) => r.phone },
       { label: 'Poste', value: (r) => r.position },
-      { label: 'Département', value: (r) => r.department },
+      { label: 'Département', value: (r) => t(r.department) },
       { label: 'Salaire', value: (r) => r.salary },
       { label: "Date d'embauche", value: (r) => r.hireDate },
     ],
@@ -47,7 +48,7 @@
     searchText: (r) => [r.id, r.firstName, r.lastName, r.email, r.phone, r.position, r.department].join(' '),
 
     filters: [
-      { key: 'department', label: 'Département', options: () => DEPARTMENTS.map((d) => ({ value: d, label: d })) },
+      { key: 'department', label: 'Département', options: () => DEPARTMENTS.map((d) => ({ value: d, label: t(d) })) },
     ],
 
     fields: [
@@ -56,7 +57,7 @@
       { name: 'email', label: 'Email professionnel', type: 'email', required: true },
       { name: 'phone', label: 'Téléphone', type: 'tel', required: true },
       { name: 'position', label: 'Poste', required: true },
-      { name: 'department', label: 'Département', type: 'select', required: true, options: () => DEPARTMENTS.map((d) => ({ value: d, label: d })) },
+      { name: 'department', label: 'Département', type: 'select', required: true, options: () => DEPARTMENTS.map((d) => ({ value: d, label: t(d) })) },
       { name: 'salary', label: 'Salaire mensuel brut', type: 'number', min: 0, step: '0.01', required: true, display: (r) => BF.utils.money(r.salary) },
       { name: 'hireDate', label: "Date d'embauche", type: 'date', required: true, display: (r) => BF.utils.date(r.hireDate) },
     ],
@@ -66,17 +67,17 @@
     validate(data, current) {
       const e = {};
       if (data.email && BF.crud.isDuplicate('employees', 'email', data.email, current && current.id)) {
-        e.email = 'Un employé utilise déjà cet email.';
+        e.email = t('Un employé utilise déjà cet email.');
       }
-      if (data.hireDate && data.hireDate > BF.utils.today()) e.hireDate = "La date d'embauche ne peut pas être dans le futur.";
+      if (data.hireDate && data.hireDate > BF.utils.today()) e.hireDate = t("La date d'embauche ne peut pas être dans le futur.");
       return e;
     },
 
     deleteBlocker(r) {
       const account = BF.accountLinks.accountOf(r.id);
-      if (account) return `${fullName(r)} est associé au compte « ${account} ». Dissociez-le d’abord (Comptes utilisateurs).`;
+      if (account) return t('{name} est associé au compte « {account} ». Dissociez-le d’abord (Comptes utilisateurs).', { name: fullName(r), account });
       const n = ordersOf(r.id).length;
-      return n ? `${fullName(r)} a traité ${n} commande(s). Réattribuez-les avant de supprimer cet employé.` : null;
+      return n ? t('{name} a traité {count} commande(s). Réattribuez-les avant de supprimer cet employé.', { name: fullName(r), count: n }) : null;
     },
   };
 })();

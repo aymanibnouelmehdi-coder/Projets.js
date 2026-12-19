@@ -21,12 +21,15 @@
       const account = ACCOUNTS.find((a) => a.username === u && a.password === password);
       if (!account) return null;
       // Employee linked by the Admin (shared/js/account-links.js), only if it is verified.
-      const employeeId = BF.accountLinks ? BF.accountLinks.resolve(account.username) : null;
+      const employee = BF.accountLinks ? BF.accountLinks.employee(account.username) : null;
+      const employeeId = employee ? employee.id : null;
       const loginAt = new Date();
       const session = {
         username: account.username,
         role: account.role,
-        name: account.name,
+        // Linked employee's name when the Admin associated one, else the account's label.
+        name: employee ? BF.accountLinks.displayName(employee) : account.name,
+        accountName: account.name,
         loginAt: loginAt.toISOString(),
         expiresAt: new Date(loginAt.getTime() + SESSION_LIFETIME_MS).toISOString(),
         ...(employeeId ? { employeeId } : {}),

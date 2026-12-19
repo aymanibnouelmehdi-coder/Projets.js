@@ -6,15 +6,22 @@
   'use strict';
   const BF = (window.BF = window.BF || {});
 
-  const LOCALE = 'fr-FR';
-  const CURRENCY = 'EUR'; // change here to switch currency everywhere (e.g. 'MAD')
+  // Moroccan dirham, formatted exactly like the User space (format.service.js).
+  const CURRENCY = 'MAD';
 
-  const moneyFmt = new Intl.NumberFormat(LOCALE, { style: 'currency', currency: CURRENCY });
-  const compactFmt = new Intl.NumberFormat(LOCALE, { notation: 'compact', maximumFractionDigits: 1 });
-  const numFmt = new Intl.NumberFormat(LOCALE);
+  /** Locale of the selected language (fr-MA / en-MA / ar-MA), see shared/js/i18n.js. */
+  const locale = () => (BF.i18n ? BF.i18n.locale() : 'fr-MA');
+  const tr = (key, values) => (BF.i18n ? BF.i18n.t(key, values) : key.replace(/\{(\w+)\}/g, (m, k) => (values && k in values ? values[k] : m)));
+
+  const formats = new Map();
+  function fmt(kind, options) {
+    const key = `${locale()}|${kind}`;
+    if (!formats.has(key)) formats.set(key, new Intl.NumberFormat(locale(), options));
+    return formats.get(key);
+  }
 
   BF.utils = {
-    LOCALE,
+    get LOCALE() { return locale(); },
     CURRENCY,
 
     escape(value) {
@@ -23,14 +30,16 @@
       })[c]);
     },
 
-    money(n) { return moneyFmt.format(Number(n) || 0); },
-    compact(n) { return compactFmt.format(Number(n) || 0); },
-    number(n) { return numFmt.format(Number(n) || 0); },
+    money(n) {
+      return fmt('money', { style: 'currency', currency: CURRENCY, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(n) || 0);
+    },
+    compact(n) { return fmt('compact', { notation: 'compact', maximumFractionDigits: 1 }).format(Number(n) || 0); },
+    number(n) { return fmt('number', {}).format(Number(n) || 0); },
 
-    date(iso) {
+    date(iso, options = { day: '2-digit', month: 'short', year: 'numeric' }) {
       if (!iso) return '—';
       const d = new Date(iso);
-      return isNaN(d) ? '—' : d.toLocaleDateString(LOCALE, { day: '2-digit', month: 'short', year: 'numeric' });
+      return isNaN(d) ? '—' : d.toLocaleDateString(locale(), options);
     },
 
     /** Today as YYYY-MM-DD in local time. */
@@ -82,17 +91,19 @@
       const esc = BF.utils.escape;
       const w = window.open('', '_blank');
       if (!w) return false;
-      w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(title)}</title>
+      const lang = BF.i18n ? BF.i18n.current() : 'fr';
+      const dir = lang === 'ar' ? 'rtl' : 'ltr';
+      w.document.write(`<!DOCTYPE html><html lang="${lang}" dir="${dir}"><head><meta charset="utf-8"><title>${esc(title)}</title>
 <style>
   body{font-family:system-ui,sans-serif;color:#1E293B;margin:32px}
   header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #0F766E;padding-bottom:12px;margin-bottom:20px}
   h1{margin:0;font-size:20px;color:#134E4A} .brand{color:#0F766E;font-weight:700;font-size:18px}
   small{color:#64748B} table{width:100%;border-collapse:collapse;font-size:12px}
-  th{background:#F0FDFA;color:#134E4A;text-align:left;padding:8px;border-bottom:1px solid #CCFBF1}
+  th{background:#F0FDFA;color:#134E4A;text-align:start;padding:8px;border-bottom:1px solid #CCFBF1}
   td{padding:8px;border-bottom:1px solid #E2E8F0} tr:nth-child(even) td{background:#F8FAFC}
 </style></head><body>
 <header><div><div class="brand">BizFlow</div><h1>${esc(title)}</h1></div>
-<small>${rows.length} enregistrement(s) · ${new Date().toLocaleString(LOCALE)}</small></header>
+<small>${esc(tr('{count} enregistrement(s)', { count: rows.length }))} · ${new Date().toLocaleString(locale())}</small></header>
 <table><thead><tr>${columns.map((c) => `<th>${esc(c.label)}</th>`).join('')}</tr></thead>
 <tbody>${rows.map((r) => `<tr>${columns.map((c) => `<td>${esc(c.value(r))}</td>`).join('')}</tr>`).join('')}</tbody></table>
 <script>window.onload=function(){window.print()}<\/script></body></html>`);

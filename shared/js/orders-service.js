@@ -12,6 +12,9 @@
   'use strict';
   const BF = (window.BF = window.BF || {});
   const S = () => BF.storage;
+  // Translated when shared/js/i18n.js is loaded (Admin, login); French otherwise (User space).
+  const tr = (key, values) => (BF.i18n ? BF.i18n.t(key, values)
+    : key.replace(/\{(\w+)\}/g, (m, k) => (values && k in values ? values[k] : m)));
 
   const STATUS = {
     pending:   { label: 'En attente', tone: 'warning' },
@@ -21,7 +24,7 @@
 
   class ValidationError extends Error {
     constructor(errors) {
-      super(Object.values(errors)[0] || 'Données invalides.');
+      super(Object.values(errors)[0] || tr('Données invalides.'));
       this.name = 'ValidationError';
       this.errors = errors;
     }
@@ -45,10 +48,10 @@
   function applyStock(items, sign) {
     items.forEach((it) => {
       const p = S().get('products', it.productId);
-      if (!p) throw new Error(`Produit introuvable (${it.productId}).`);
+      if (!p) throw new Error(tr('Produit introuvable ({id}).', { id: it.productId }));
       const next = p.stock + sign * it.quantity;
       if (next < 0) {
-        throw new ValidationError({ items: `Stock insuffisant pour « ${p.name} » : ${p.stock} disponible(s), ${it.quantity} demandé(s).` });
+        throw new ValidationError({ items: tr('Stock insuffisant pour « {name} » : {stock} disponible(s), {quantity} demandé(s).', { name: p.name, stock: p.stock, quantity: it.quantity }) });
       }
       S().update('products', p.id, { stock: next });
     });
@@ -56,14 +59,14 @@
 
   function validate(data) {
     const e = {};
-    if (!data.customerId || !S().get('customers', data.customerId)) e.customerId = 'Sélectionnez un client.';
-    if (!data.employeeId || !S().get('employees', data.employeeId)) e.employeeId = 'Sélectionnez un employé.';
-    if (!data.date || isNaN(new Date(data.date))) e.date = 'Date invalide.';
-    if (data.status && !STATUS[data.status]) e.status = 'Statut invalide.';
+    if (!data.customerId || !S().get('customers', data.customerId)) e.customerId = tr('Sélectionnez un client.');
+    if (!data.employeeId || !S().get('employees', data.employeeId)) e.employeeId = tr('Sélectionnez un employé.');
+    if (!data.date || isNaN(new Date(data.date))) e.date = tr('Date invalide.');
+    if (data.status && !STATUS[data.status]) e.status = tr('Statut invalide.');
     const items = data.items || [];
-    if (!items.length) e.items = 'Ajoutez au moins un produit.';
-    else if (items.some((it) => !it.productId)) e.items = 'Chaque ligne doit avoir un produit.';
-    else if (items.some((it) => !Number.isInteger(Number(it.quantity)) || Number(it.quantity) < 1)) e.items = 'Les quantités doivent être des entiers ≥ 1.';
+    if (!items.length) e.items = tr('Ajoutez au moins un produit.');
+    else if (items.some((it) => !it.productId)) e.items = tr('Chaque ligne doit avoir un produit.');
+    else if (items.some((it) => !Number.isInteger(Number(it.quantity)) || Number(it.quantity) < 1)) e.items = tr('Les quantités doivent être des entiers ≥ 1.');
     return e;
   }
 
@@ -103,8 +106,8 @@
       BF.permissions.assert('orders', 'create');
       const session = BF.auth.current();
       if (session?.role === 'user') {
-        if (!session.employeeId) throw new ValidationError({ employeeId: 'Le compte User n\'est associé à aucun employé.' });
-        if (data.employeeId !== session.employeeId) throw new ValidationError({ employeeId: 'Une commande User doit utiliser l\'employé du compte courant.' });
+        if (!session.employeeId) throw new ValidationError({ employeeId: tr('Le compte User n’est associé à aucun employé.') });
+        if (data.employeeId !== session.employeeId) throw new ValidationError({ employeeId: tr('Une commande User doit utiliser l’employé du compte courant.') });
       }
       // Only roles allowed to update orders may choose a status other than "pending".
       const status = BF.permissions.can('orders', 'update') && data.status ? data.status : 'pending';
@@ -134,7 +137,7 @@
     update(id, data) {
       BF.permissions.assert('orders', 'update');
       const old = S().get('orders', id);
-      if (!old) throw new Error('Commande introuvable.');
+      if (!old) throw new Error(tr('Commande introuvable.'));
       const input = { ...data, status: data.status || old.status, items: mergeItems(data.items) };
       const errors = validate(input);
       if (Object.keys(errors).length) throw new ValidationError(errors);

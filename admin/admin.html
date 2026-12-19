@@ -3,64 +3,105 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    /* Same preferences as the User space, applied before the first paint. */
+    try {
+      if (localStorage.getItem('bizflow_user_theme') === 'dark') {
+        document.documentElement.dataset.theme = 'dark';
+        document.documentElement.dataset.bsTheme = 'dark';
+      }
+      if (localStorage.getItem('bizflow_language') === 'ar') document.documentElement.dir = 'rtl';
+    } catch (e) { /* preferences are optional */ }
+  </script>
   <title>BizFlow Admin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <!-- Bootstrap: CSS only (all behaviour is vanilla JS) -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap: CSS only (all behaviour is vanilla JS). The RTL build is swapped in for Arabic. -->
+  <link id="bootstrap-css" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <!-- BizFlow Design System (shared with the User space) -->
   <link rel="stylesheet" href="../shared/css/variables.css">
   <link rel="stylesheet" href="../shared/css/layout.css">
   <link rel="stylesheet" href="../shared/css/components.css">
+  <link rel="stylesheet" href="../shared/css/global-search.css">
   <link rel="stylesheet" href="css/admin.css">
 </head>
-<body class="app">
+<body class="app admin-app">
 
-  <!-- ============ Sidebar (only navigation — no top navbar) ============ -->
-  <aside class="sidebar" id="sidebar" aria-label="Navigation principale">
+  <!-- ============ Sidebar ============ -->
+  <aside class="sidebar" id="sidebar" aria-label="Navigation principale" data-i18n-attr="aria-label">
     <div class="sidebar__brand">
       <div class="brand-logo" data-icon="logo"></div>
-      <span class="brand-name">BizFlow</span>
-      <span class="role-tag">Admin</span>
+      <div class="brand-copy">
+        <span class="brand-name">BizFlow</span>
+        <span class="brand-description" data-i18n>Gestion d'entreprise</span>
+      </div>
+      <span class="role-tag" data-i18n>Admin</span>
     </div>
 
     <nav class="sidebar__nav">
-      <span class="sidebar__section">Général</span>
-      <a class="sidebar__link" href="#dashboard" data-route="dashboard" data-icon="dashboard"><span>Tableau de bord</span></a>
+      <span class="sidebar__section" data-i18n>Général</span>
+      <a class="sidebar__link" href="#dashboard" data-route="dashboard" data-icon="dashboard"><span data-i18n>Tableau de bord</span></a>
 
-      <span class="sidebar__section">Gestion</span>
-      <a class="sidebar__link" href="#customers" data-route="customers" data-icon="customers"><span>Clients</span><span class="sidebar__count" data-count="customers"></span></a>
-      <a class="sidebar__link" href="#products" data-route="products" data-icon="products"><span>Produits</span><span class="sidebar__count" data-count="products"></span></a>
-      <a class="sidebar__link" href="#suppliers" data-route="suppliers" data-icon="suppliers"><span>Fournisseurs</span><span class="sidebar__count" data-count="suppliers"></span></a>
-      <a class="sidebar__link" href="#employees" data-route="employees" data-icon="employees"><span>Employés</span><span class="sidebar__count" data-count="employees"></span></a>
-      <a class="sidebar__link" href="#orders" data-route="orders" data-icon="orders"><span>Commandes</span><span class="sidebar__count" data-count="orders"></span></a>
+      <span class="sidebar__section" data-i18n>Gestion</span>
+      <a class="sidebar__link" href="#customers" data-route="customers" data-icon="customers"><span data-i18n>Clients</span><span class="sidebar__count" data-count="customers"></span></a>
+      <a class="sidebar__link" href="#products" data-route="products" data-icon="products"><span data-i18n>Produits</span><span class="sidebar__count" data-count="products"></span></a>
+      <a class="sidebar__link" href="#suppliers" data-route="suppliers" data-icon="suppliers"><span data-i18n>Fournisseurs</span><span class="sidebar__count" data-count="suppliers"></span></a>
+      <a class="sidebar__link" href="#employees" data-route="employees" data-icon="employees"><span data-i18n>Employés</span><span class="sidebar__count" data-count="employees"></span></a>
+      <a class="sidebar__link" href="#orders" data-route="orders" data-icon="orders"><span data-i18n>Commandes</span><span class="sidebar__count" data-count="orders"></span></a>
 
-      <span class="sidebar__section">Système</span>
-      <a class="sidebar__link" href="#accounts" data-route="accounts" data-icon="key"><span>Comptes utilisateurs</span></a>
-      <button type="button" class="sidebar__link" id="reset-data" data-icon="reset"><span>Réinitialiser les données</span></button>
+      <span class="sidebar__section" data-i18n>Système</span>
+      <a class="sidebar__link" href="#accounts" data-route="accounts" data-icon="key"><span data-i18n>Comptes utilisateurs</span></a>
+      <button type="button" class="sidebar__link" id="reset-data" data-icon="reset"><span data-i18n>Réinitialiser les données</span></button>
     </nav>
 
-    
     <div class="sidebar__footer">
-      <div class="avatar" id="user-avatar"></div>
+      <div class="avatar" data-profile="avatar"></div>
       <div class="sidebar__user">
-        <div class="sidebar__user-name" id="user-name"></div>
-        <div class="sidebar__user-role">Administrateur · accès complet</div>
+        <div class="sidebar__user-name" data-profile="name"></div>
+        <div class="sidebar__user-role" data-profile="role"></div>
       </div>
-      <button type="button" class="sidebar__logout" id="logout" title="Se déconnecter" aria-label="Se déconnecter" data-icon="logout"></button>
+      <button type="button" class="sidebar__logout" id="logout" title="Se déconnecter" aria-label="Se déconnecter" data-i18n-attr="title,aria-label" data-icon="logout"></button>
     </div>
   </aside>
   <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
-  <!-- Mobile only: opens the sidebar -->
-  <button type="button" class="btn btn-outline-secondary btn-icon sidebar-toggle bg-white shadow-sm" id="sidebar-toggle"
-          aria-label="Ouvrir le menu" aria-controls="sidebar" aria-expanded="false" data-icon="menu"></button>
+  <!-- ============ Workspace: top bar (same as the User space) + content ============ -->
+  <div class="admin-workspace">
+    <header class="user-navbar admin-topbar">
+      <button type="button" class="theme-toggle sidebar-toggle" id="sidebar-toggle"
+              aria-label="Ouvrir le menu" title="Ouvrir le menu" data-i18n-attr="aria-label,title"
+              aria-controls="sidebar" aria-expanded="false" data-icon="menu"></button>
 
-  <!-- ============ Content ============ -->
-  <main class="main" id="view" tabindex="-1"></main>
+      <div id="global-search"></div>
+
+      <div class="navbar-tools">
+        <div class="language-selector">
+          <label for="workspace-language" class="visually-hidden" data-i18n>Langue</label>
+          <select id="workspace-language" class="form-select" data-language-select></select>
+        </div>
+
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">
+          <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.6 8.6 0 1 0 20.2 15.1Z"/><path d="M16 3v4M14 5h4"/></svg>
+          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg>
+        </button>
+
+        <section class="navbar-profile" aria-label="Informations du profil utilisateur" data-i18n-attr="aria-label">
+          <span class="navbar-profile-avatar" data-profile="initial" aria-hidden="true"></span>
+          <span class="navbar-profile-copy">
+            <span class="navbar-profile-name" data-profile="name"></span>
+            <span class="navbar-profile-role" data-profile="role"></span>
+          </span>
+        </section>
+      </div>
+    </header>
+
+    <main class="main" id="view" tabindex="-1"></main>
+  </div>
 
   <!-- Shared core -->
   <script src="../data/seed.js"></script>
+  <script src="../shared/js/i18n.js"></script>
+  <script src="../shared/js/translations.js"></script>
   <script src="../shared/js/utils.js"></script>
   <script src="../shared/js/storage.js"></script>
   <script src="../shared/js/account-links.js"></script>
@@ -68,6 +109,7 @@
   <script src="../shared/js/permissions.js"></script>
   <script src="../shared/js/ui.js"></script>
   <script src="../shared/js/orders-service.js"></script>
+  <script src="../shared/js/global-search.js"></script>
   <!-- Admin space -->
   <script src="js/crud.js"></script>
   <script src="js/customers.js"></script>

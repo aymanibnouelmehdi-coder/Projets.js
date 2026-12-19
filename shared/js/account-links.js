@@ -18,6 +18,9 @@
   const BF = (window.BF = window.BF || {});
 
   const KEY = 'bizflow_account_links';
+  // Translated when shared/js/i18n.js is loaded (Admin, login); French otherwise (User space).
+  const tr = (key, values) => (BF.i18n ? BF.i18n.t(key, values)
+    : key.replace(/\{(\w+)\}/g, (m, k) => (values && k in values ? values[k] : m)));
   const DB_KEY = 'bizflow_db_v1';
 
   const MESSAGES = {
@@ -62,7 +65,7 @@
   }
 
   function fail(code) {
-    const err = new Error(MESSAGES[code] || code);
+    const err = new Error(MESSAGES[code] ? tr(MESSAGES[code]) : code);
     err.code = code;
     throw err;
   }
@@ -81,6 +84,19 @@
       return id && check(id).ok ? id : null;
     },
 
+    /** Verified employee record linked to this account, or null. */
+    employee(username) {
+      const id = this.get(username);
+      const c = id ? check(id) : null;
+      return c && c.ok ? c.employee : null;
+    },
+
+    /** Display name of an employee record ("Prénom Nom", or legacy "name"). */
+    displayName(employee) {
+      if (!employee) return '';
+      return [employee.firstName, employee.lastName].filter(Boolean).join(' ') || employee.name || employee.id;
+    },
+
     /** Username linked to this employee, or null. */
     accountOf(employeeId) {
       const map = read();
@@ -97,6 +113,7 @@
       const map = read();
       map[username] = employeeId;
       write(map);
+      window.dispatchEvent(new CustomEvent('bizflow:account-links-changed', { detail: { username } }));
       return c.employee;
     },
 
@@ -105,6 +122,7 @@
       const map = read();
       delete map[username];
       write(map);
+      window.dispatchEvent(new CustomEvent('bizflow:account-links-changed', { detail: { username } }));
     },
   };
 })();

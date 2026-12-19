@@ -7,6 +7,9 @@
   'use strict';
   const BF = (window.BF = window.BF || {});
   const esc = (s) => BF.utils.escape(s);
+  // Translated when shared/js/i18n.js is loaded (Admin, login); French otherwise (User space).
+  const tr = (key, values) => (BF.i18n ? BF.i18n.t(key, values)
+    : key.replace(/\{(\w+)\}/g, (m, k) => (values && k in values ? values[k] : m)));
 
   function toastContainer() {
     let c = document.getElementById('toast-container');
@@ -28,8 +31,8 @@
      */
     modal(opts) {
       const {
-        title, body = '', size, submitText = 'Enregistrer', submitClass = 'btn-primary',
-        cancelText = 'Annuler', footerStart = '', onSubmit, onOpen, onClose,
+        title, body = '', size, submitText = tr('Enregistrer'), submitClass = 'btn-primary',
+        cancelText = tr('Annuler'), footerStart = '', onSubmit, onOpen, onClose,
       } = opts;
 
       const previousFocus = document.activeElement;
@@ -43,7 +46,7 @@
           <form class="modal-content" novalidate>
             <div class="modal-header">
               <h2 class="modal-title">${esc(title)}</h2>
-              <button type="button" class="btn-close" data-close aria-label="Fermer"></button>
+              <button type="button" class="btn-close" data-close aria-label="${esc(tr('Fermer'))}"></button>
             </div>
             <div class="modal-body">${body}</div>
             <div class="modal-footer">
@@ -90,7 +93,7 @@
     },
 
     /** Promise<boolean> */
-    confirm({ title = 'Confirmation', message, confirmText = 'Confirmer', danger = true }) {
+    confirm({ title = tr('Confirmation'), message, confirmText = tr('Confirmer'), danger = true }) {
       return new Promise((resolve) => {
         let ok = false;
         BF.ui.modal({
@@ -112,7 +115,7 @@
       t.setAttribute('role', type === 'danger' ? 'alert' : 'status');
       t.innerHTML = `<div class="d-flex align-items-center">
           <div class="toast-body">${esc(message)}</div>
-          <button type="button" class="btn-close me-2 m-auto" aria-label="Fermer"></button>
+          <button type="button" class="btn-close me-2 m-auto" aria-label="${esc(tr('Fermer'))}"></button>
         </div>`;
       t.querySelector('.btn-close').addEventListener('click', () => t.remove());
       toastContainer().appendChild(t);

@@ -3,6 +3,7 @@
   'use strict';
   const BF = window.BF;
   const esc = BF.utils.escape;
+  const t = (key, values) => BF.i18n.t(key, values);
   const productsOf = (id) => BF.storage.all('products').filter((p) => p.supplierId === id);
 
   BF.adminPages = BF.adminPages || {};
@@ -62,14 +63,14 @@
     validate(data, current) {
       const e = {};
       if (data.name && BF.crud.isDuplicate('suppliers', 'name', data.name, current && current.id)) {
-        e.name = 'Ce fournisseur existe déjà.';
+        e.name = t('Ce fournisseur existe déjà.');
       }
       return e;
     },
 
     deleteBlocker(r) {
       const n = productsOf(r.id).length;
-      return n ? `« ${r.name} » fournit ${n} produit(s). Changez leur fournisseur ou supprimez-les d’abord.` : null;
+      return n ? t('« {name} » fournit {count} produit(s). Changez leur fournisseur ou supprimez-les d’abord.', { name: r.name, count: n }) : null;
     },
   };
 })();
