@@ -4,7 +4,7 @@
   const BF = window.BF;
   const esc = BF.utils.escape;
   const DEPARTMENTS = ['Ventes', 'Logistique', 'Finance', 'Service client', 'Direction'];
-  const fullName = (r) => `${r.firstName} ${r.lastName}`;
+  const fullName = (r) => [r.firstName, r.lastName].filter(Boolean).join(' ') || r.name || r.id;
   const ordersOf = (id) => BF.storage.all('orders').filter((o) => o.employeeId === id);
 
   BF.adminPages = BF.adminPages || {};
@@ -20,7 +20,7 @@
     columns: [
       { key: 'id', label: 'ID', render: (r) => `<span class="cell-id">${esc(r.id)}</span>` },
       {
-        key: 'name', label: 'Employé', sortValue: (r) => `${r.lastName} ${r.firstName}`,
+        key: 'name', label: 'Employé', sortValue: (r) => r.lastName ? `${r.lastName} ${r.firstName}` : fullName(r),
         render: (r) => `<div class="d-flex align-items-center gap-2">
             <span class="avatar" style="width:32px;height:32px;font-size:12px">${esc(BF.utils.initials(fullName(r)))}</span>
             <div><div class="cell-main">${esc(fullName(r))}</div><div class="cell-sub">${esc(r.email)}</div></div>

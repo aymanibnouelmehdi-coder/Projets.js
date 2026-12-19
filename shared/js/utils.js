@@ -57,10 +57,7 @@
       return String(name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
     },
 
-    /**
-     * Download rows as a CSV file (semicolon separator + BOM → opens cleanly in Excel FR).
-     * columns: [{ label, value: (row) => any }]
-     */
+    
     downloadCSV(filename, columns, rows) {
       const cell = (v) => {
         const s = String(v ?? '');

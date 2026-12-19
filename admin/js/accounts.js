@@ -4,7 +4,7 @@
   const BF = window.BF;
   const esc = BF.utils.escape;
   const L = () => BF.accountLinks;
-  const fullName = (e) => `${e.firstName} ${e.lastName}`;
+  const fullName = (e) => [e.firstName, e.lastName].filter(Boolean).join(' ') || e.name || e.id;
 
   /** Status of an account's link, for display. */
   function linkState(account) {

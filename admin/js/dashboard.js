@@ -97,7 +97,7 @@
     const revenue = activeOrders.reduce((s, o) => s + o.total, 0);
     const months = lastMonths(6);
     activeOrders.forEach((o) => {
-      const mo = months.find((x) => x.key === o.date.slice(0, 7));
+      const mo = months.find((x) => x.key === BF.orders.dateOf(o).slice(0, 7));
       if (mo) { mo.value += o.total; mo.count += 1; }
     });
     const thisMonth = months[months.length - 1].value;
@@ -105,7 +105,7 @@
     const trend = prevMonth ? Math.round(((thisMonth - prevMonth) / prevMonth) * 100) : null;
 
     // Status breakdown
-    const statusCounts = Object.keys(BF.orders.STATUS).map((k) => ({ key: k, ...BF.orders.STATUS[k], n: orders.filter((o) => o.status === k).length }));
+    const statusCounts = Object.keys(BF.orders.STATUS).map((k) => ({ key: k, ...BF.orders.STATUS[k], n: orders.filter((o) => (BF.orders.STATUS[o.status] ? o.status : ({ processing: 'pending', confirmed: 'pending', delivered: 'completed' })[o.status]) === k).length }));
 
     // Stock
     const lowStock = products.filter((p) => p.stock <= p.minStock).sort((a, b) => a.stock - b.stock);
@@ -125,7 +125,7 @@
       .slice(0, 5);
     const topMax = top.length ? top[0].amount : 1;
 
-    const recent = orders.slice().sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id)).slice(0, 5);
+    const recent = orders.slice().sort((a, b) => (BF.orders.dateOf(b) + b.id).localeCompare(BF.orders.dateOf(a) + a.id)).slice(0, 5);
     const customerName = (id) => (S.get('customers', id) || {}).name || '—';
     const pending = statusCounts.find((s) => s.key === 'pending').n;
 
@@ -222,11 +222,11 @@
           <table class="table table-hover align-middle">
             <thead><tr><th>N°</th><th>Date</th><th>Client</th><th class="text-end">Total</th><th>Statut</th></tr></thead>
             <tbody>${recent.map((o) => `<tr>
-              <td class="cell-id">${esc(o.id)}</td>
-              <td>${BF.utils.date(o.date)}</td>
+              <td class="cell-id">${esc(o.orderNumber || o.id)}</td>
+              <td>${BF.utils.date(BF.orders.dateOf(o))}</td>
               <td class="cell-main">${esc(customerName(o.customerId))}</td>
               <td class="text-end fw-semibold">${money(o.total)}</td>
-              <td>${BF.ui.badge(BF.orders.STATUS[o.status].label, BF.orders.STATUS[o.status].tone)}</td>
+              <td>${BF.ui.badge(BF.orders.statusOf(o.status).label, BF.orders.statusOf(o.status).tone)}</td>
             </tr>`).join('') || '<tr><td colspan="5" class="text-center text-secondary py-4">Aucune commande.</td></tr>'}</tbody>
           </table>
         </div>

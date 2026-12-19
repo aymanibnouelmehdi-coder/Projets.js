@@ -1,57 +1,77 @@
 /* =========================================================
-   BizFlow — Role-Based Access Control
-   Official matrix validated by both developers:
-     ADMIN → full CRUD on the 5 entities + data management
-     USER  → read everything, create orders only
-   Every function that writes data must call BF.permissions.assert()
-   (hiding buttons is not enough).
+   BizFlow — Central permission policy
+   This policy is shared by both application spaces. Browser-side
+   checks are application controls, not server-side security.
    ========================================================= */
 (function () {
   'use strict';
   const BF = (window.BF = window.BF || {});
-
-  const CRUD = ['read', 'create', 'update', 'delete'];
-
-  const MATRIX = {
-    admin: {
-      dashboard: ['read'],
+  const CRUD = Object.freeze(['create', 'read', 'update', 'delete']);
+  const MATRIX = Object.freeze({
+    admin: Object.freeze({
       customers: CRUD,
       products: CRUD,
       suppliers: CRUD,
-      employees: CRUD,
       orders: CRUD,
-      data: ['export', 'reset'],
-      accounts: ['read', 'update'],
-    },
-    user: {
-      dashboard: ['read'],
-      customers: ['read'],
-      products: ['read'],
-      suppliers: ['read'],
-      employees: ['read'],
-      orders: ['read', 'create'],
-      data: ['export'],
-    },
-  };
+      employees: CRUD,
+      data: Object.freeze(['reset']),              // Admin: "Réinitialiser les données"
+      accounts: Object.freeze(['read', 'update']), // Admin: link accounts ↔ employees
+    }),
+    user: Object.freeze({
+      customers: Object.freeze(['read']),
+      products: Object.freeze(['read']),
+      suppliers: Object.freeze(['read']),
+      orders: Object.freeze(['read', 'create']),
+      employees: Object.freeze(['readOwn']),
+    }),
+  });
 
   class PermissionError extends Error {
-    constructor(module, action) {
-      super(`Action non autorisée : ${action} sur ${module}.`);
+    constructor(resource, action) {
+      super(`Action non autorisée : ${action} sur ${resource}.`);
       this.name = 'PermissionError';
+      this.code = 'PERMISSION_DENIED';
+      this.resource = resource;
+      this.action = action;
     }
   }
 
-  BF.permissions = {
+  function currentSession() {
+    return BF.auth?.current?.() || null;
+  }
+
+  const permissions = {
     MATRIX,
+    CRUD,
     PermissionError,
 
-    can(module, action, role) {
-      const r = role || (BF.auth.current() || {}).role;
-      return !!(MATRIX[r] && MATRIX[r][module] && MATRIX[r][module].includes(action));
+    can(resource, action, role) {
+      const resolvedRole = role || currentSession()?.role;
+      return Boolean(MATRIX[resolvedRole]?.[resource]?.includes(action));
     },
 
-    assert(module, action) {
-      if (!this.can(module, action)) throw new PermissionError(module, action);
+    canAccess(resource, action, record, session = currentSession()) {
+      if (!session || !record || typeof record !== 'object') return false;
+      if (this.can(resource, action, session.role)) return true;
+      return resource === 'employees'
+        && action === 'read'
+        && session.role === 'user'
+        && MATRIX.user.employees.includes('readOwn')
+        && typeof session.employeeId === 'string'
+        && session.employeeId.trim() !== ''
+        && record.id === session.employeeId;
+    },
+
+    assert(resource, action, role) {
+      if (!this.can(resource, action, role)) throw new PermissionError(resource, action);
+    },
+
+    assertAccess(resource, action, record, session = currentSession()) {
+      if (!this.canAccess(resource, action, record, session)) {
+        throw new PermissionError(resource, action);
+      }
     },
   };
+
+  BF.permissions = permissions;
 })();

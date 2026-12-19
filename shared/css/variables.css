@@ -1,21 +1,45 @@
+
 /* =========================================================
-   BizFlow — Design System (Teal & White)
-   Shared by the User and Admin spaces.
-   Load order: bootstrap.min.css → variables.css → layout.css → components.css
-   Do NOT redefine colors in a space-specific stylesheet: add tokens here.
+   BizFlow — Shared Design System (Teal & White)
+   Shared by User and Admin spaces.
+   Load order: Bootstrap → variables.css → layout.css → components.css
    ========================================================= */
+
 :root {
+  /* Semantic theme contract. Admin and User both inherit this light palette. */
+  --theme-background: #F8FAFC;
+  --theme-surface: #FFFFFF;
+  --theme-surface-raised: #FFFFFF;
+  --theme-surface-muted: #F1F5F9;
+  --theme-text-primary: #1E293B;
+  --theme-text-secondary: #64748B;
+  --theme-border: #E2E8F0;
+  --theme-accent: #0F766E;
+  --theme-accent-bright: #14B8A6;
+  --theme-accent-surface: #F0FDFA;
+  --theme-sidebar: #134E4A;
+  --theme-success: #16A34A;
+  --theme-success-surface: #ECFDF5;
+  --theme-warning: #D97706;
+  --theme-warning-surface: #FFFBEB;
+  --theme-danger: #DC2626;
+  --theme-danger-surface: #FEF2F2;
+  --theme-info: #0284C7;
+  --theme-info-surface: #EFF6FF;
+  --theme-focus: rgba(20, 184, 166, 0.3);
+
   /* Brand */
   --color-primary: #0F766E;
   --color-primary-light: #14B8A6;
   --color-primary-dark: #134E4A;
-  --color-primary-50: #F0FDFA;   /* teal tint: hover / active backgrounds */
+  --color-primary-50: #F0FDFA;
   --color-primary-100: #CCFBF1;
 
   /* Backgrounds */
   --color-white: #FFFFFF;
   --color-background: #F8FAFC;
   --color-surface: #FFFFFF;
+  --color-secondary-surface: #F1F5F9;
 
   /* Text */
   --color-text: #1E293B;
@@ -30,6 +54,18 @@
   --color-danger: #DC2626;
   --color-info: #0284C7;
 
+  /* Semantic surfaces and accessible focus */
+  --color-success-surface: #ECFDF5;
+  --color-warning-surface: #FFFBEB;
+  --color-danger-surface: #FEF2F2;
+  --color-info-surface: #EFF6FF;
+  --color-focus: #0F766E;
+  --radius-control: 10px;
+  --radius-dialog: 16px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --shadow-raised: 0 10px 28px rgb(15 23 42 / 10%);
+
   /* Layout */
   --sidebar-width: 260px;
   --navbar-height: 72px;
@@ -37,12 +73,34 @@
   /* Design */
   --radius-card: 12px;
   --radius-button: 8px;
-  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.06);
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Shadows */
+  --shadow-subtle: 0 1px 3px rgb(15 23 42 / 8%);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04),
+                 0 1px 3px rgba(15, 23, 42, 0.06);
 
   /* Typography */
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
-  /* ---------- Bootstrap 5.3 theme mapping ---------- */
+  /* Backward compatibility with existing User CSS */
+  --color-primary-teal: var(--color-primary);
+  --color-accent-teal: var(--color-primary-light);
+  --color-dark-teal: var(--color-primary-dark);
+
+  --color-main-background: var(--color-background);
+  --color-text-main: var(--color-text);
+  --color-text-secondary: var(--color-text-muted);
+
+  /* Bootstrap 5.3 theme mapping */
   --bs-primary: var(--color-primary);
   --bs-primary-rgb: 15, 118, 110;
   --bs-success: var(--color-success);
@@ -67,4 +125,71 @@
   --bs-link-hover-color: var(--color-primary-dark);
   --bs-link-hover-color-rgb: 19, 78, 74;
   --bs-focus-ring-color: rgba(20, 184, 166, 0.25);
+}
+
+/* Shared dark palette; it activates only when a workspace opts in via data-theme. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --theme-background: #0B1220;
+  --theme-surface: #111C2E;
+  --theme-surface-raised: #172438;
+  --theme-surface-muted: #1B2A3E;
+  --theme-text-primary: #E7EDF6;
+  --theme-text-secondary: #ADBACB;
+  --theme-border: #2C3C52;
+  --theme-accent: #2DD4BF;
+  --theme-accent-bright: #5EEAD4;
+  --theme-accent-surface: #15343E;
+  --theme-sidebar: #091522;
+  --theme-success: #4ADE80;
+  --theme-success-surface: #123523;
+  --theme-warning: #FBBF24;
+  --theme-warning-surface: #3B2D14;
+  --theme-danger: #FB7185;
+  --theme-danger-surface: #3E1F2B;
+  --theme-info: #7DD3FC;
+  --theme-info-surface: #142E43;
+  --theme-focus: rgba(94, 234, 212, 0.55);
+  --shadow-subtle: 0 2px 8px rgb(0 0 0 / 22%);
+  --shadow-card: 0 4px 14px rgb(0 0 0 / 24%);
+  --shadow-raised: 0 16px 40px rgb(0 0 0 / 42%);
+
+  /* Existing semantic aliases keep working in either theme. */
+  --color-background: var(--theme-background);
+  --color-surface: var(--theme-surface);
+  --color-secondary-surface: var(--theme-surface-muted);
+  --color-text: var(--theme-text-primary);
+  --color-text-muted: var(--theme-text-secondary);
+  --color-border: var(--theme-border);
+  --color-primary: var(--theme-accent);
+  --color-primary-light: var(--theme-accent-bright);
+  --color-primary-dark: #8AE8DC;
+  --color-primary-50: var(--theme-accent-surface);
+  --color-primary-100: #C5FFF3;
+  --color-success: var(--theme-success);
+  --color-warning: var(--theme-warning);
+  --color-danger: var(--theme-danger);
+  --color-info: var(--theme-info);
+  --color-success-surface: var(--theme-success-surface);
+  --color-warning-surface: var(--theme-warning-surface);
+  --color-danger-surface: var(--theme-danger-surface);
+  --color-info-surface: var(--theme-info-surface);
+  --color-focus: var(--theme-focus);
+  --color-primary-teal: var(--theme-accent);
+  --color-accent-teal: var(--theme-accent-bright);
+  --color-dark-teal: #8AE8DC;
+  --color-main-background: var(--theme-background);
+  --color-text-main: var(--theme-text-primary);
+  --color-text-secondary: var(--theme-text-secondary);
+  --bs-primary: var(--theme-accent);
+  --bs-primary-rgb: 45, 212, 191;
+  --bs-body-color: var(--theme-text-primary);
+  --bs-body-bg: var(--theme-background);
+  --bs-secondary-color: var(--theme-text-secondary);
+  --bs-border-color: var(--theme-border);
+  --bs-link-color: var(--theme-accent-bright);
+  --bs-link-color-rgb: 94, 234, 212;
+  --bs-link-hover-color: #99F6E4;
+  --bs-link-hover-color-rgb: 153, 246, 228;
+  --bs-focus-ring-color: var(--theme-focus);
 }

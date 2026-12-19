@@ -7,10 +7,11 @@
   const S = BF.storage;
 
   const customerName = (id) => (S.get('customers', id) || {}).name || '— (supprimé)';
-  const employeeName = (id) => { const e = S.get('employees', id); return e ? `${e.firstName} ${e.lastName}` : '— (supprimé)'; };
+  const personName = (e) => (e ? [e.firstName, e.lastName].filter(Boolean).join(' ') || e.name || e.id : '');
+  const employeeName = (id) => personName(S.get('employees', id)) || '— (supprimé)';
   const productName = (id) => (S.get('products', id) || {}).name || `Produit ${id}`;
   const itemCount = (o) => o.items.reduce((s, it) => s + it.quantity, 0);
-  const statusBadge = (s) => BF.ui.badge(BF.orders.STATUS[s].label, BF.orders.STATUS[s].tone);
+  const statusBadge = (s) => BF.ui.badge(BF.orders.statusOf(s).label, BF.orders.statusOf(s).tone);
 
   /* ---------- Details ---------- */
   function details(o) {
@@ -18,7 +19,7 @@
       <div class="row g-3 mb-3">
         <div class="col-sm-6"><div class="small text-secondary text-uppercase">Client</div><div class="fw-semibold">${esc(customerName(o.customerId))}</div></div>
         <div class="col-sm-6"><div class="small text-secondary text-uppercase">Employé</div><div class="fw-semibold">${esc(employeeName(o.employeeId))}</div></div>
-        <div class="col-sm-6"><div class="small text-secondary text-uppercase">Date</div><div class="fw-semibold">${BF.utils.date(o.date)}</div></div>
+        <div class="col-sm-6"><div class="small text-secondary text-uppercase">Date</div><div class="fw-semibold">${BF.utils.date(BF.orders.dateOf(o))}</div></div>
         <div class="col-sm-6"><div class="small text-secondary text-uppercase">Statut</div><div>${statusBadge(o.status)}</div></div>
         ${o.notes ? `<div class="col-12"><div class="small text-secondary text-uppercase">Notes</div><div>${esc(o.notes)}</div></div>` : ''}
       </div>
@@ -50,7 +51,7 @@
 
     const opt = (list, selected) => list.map((o) => `<option value="${esc(o.value)}" ${o.value === selected ? 'selected' : ''}>${esc(o.label)}</option>`).join('');
     const customers = S.all('customers').map((c) => ({ value: c.id, label: c.name })).sort((a, b) => a.label.localeCompare(b.label, 'fr'));
-    const employees = S.all('employees').map((e) => ({ value: e.id, label: `${e.firstName} ${e.lastName} — ${e.position}` }));
+    const employees = S.all('employees').map((e) => ({ value: e.id, label: `${personName(e)} — ${e.position || e.role || ''}` }));
     const statuses = Object.entries(BF.orders.STATUS).map(([value, s]) => ({ value, label: s.label }));
 
     const lineHTML = (item = {}) => `
@@ -71,7 +72,9 @@
         <td class="text-end"><button type="button" class="btn btn-icon text-danger-hover" data-l="remove" aria-label="Retirer la ligne">${BF.icon('trash')}</button></td>
       </tr>`;
 
-    const v = order || { date: BF.utils.today(), status: 'pending', items: [] };
+    const v = order
+      ? { ...order, date: BF.orders.dateOf(order) || BF.utils.today(), status: BF.orders.STATUS[order.status] ? order.status : 'pending' }
+      : { date: BF.utils.today(), status: 'pending', items: [] };
 
     const body = `
       <div class="row g-3">
@@ -213,30 +216,30 @@
     label: (r) => `${r.id} · ${customerName(r.customerId)}`,
 
     columns: [
-      { key: 'id', label: 'N°', render: (r) => `<span class="cell-id">${esc(r.id)}</span>` },
-      { key: 'date', label: 'Date', sortValue: (r) => r.date, render: (r) => BF.utils.date(r.date) },
+      { key: 'id', label: 'N°', render: (r) => `<span class="cell-id">${esc(r.orderNumber || r.id)}</span>` },
+      { key: 'date', label: 'Date', sortValue: (r) => BF.orders.dateOf(r), render: (r) => BF.utils.date(BF.orders.dateOf(r)) },
       { key: 'customerId', label: 'Client', sortValue: (r) => customerName(r.customerId), render: (r) => `<div class="cell-main">${esc(customerName(r.customerId))}</div><div class="cell-sub">par ${esc(employeeName(r.employeeId))}</div>` },
       { key: 'items', label: 'Articles', className: 'text-end', sortValue: itemCount, render: (r) => `${itemCount(r)}<div class="cell-sub">${r.items.length} produit(s)</div>` },
       { key: 'total', label: 'Total', className: 'text-end fw-semibold', render: (r) => money(r.total) },
-      { key: 'status', label: 'Statut', sortValue: (r) => BF.orders.STATUS[r.status].label, render: (r) => statusBadge(r.status) },
+      { key: 'status', label: 'Statut', sortValue: (r) => BF.orders.statusOf(r.status).label, render: (r) => statusBadge(r.status) },
     ],
 
     exportColumns: [
       { label: 'N°', value: (r) => r.id },
-      { label: 'Date', value: (r) => r.date },
+      { label: 'Date', value: (r) => BF.orders.dateOf(r) },
       { label: 'Client', value: (r) => customerName(r.customerId) },
       { label: 'Employé', value: (r) => employeeName(r.employeeId) },
       { label: 'Produits', value: (r) => r.items.map((it) => `${productName(it.productId)} x${it.quantity}`).join(', ') },
       { label: 'Total', value: (r) => r.total },
-      { label: 'Statut', value: (r) => BF.orders.STATUS[r.status].label },
+      { label: 'Statut', value: (r) => BF.orders.statusOf(r.status).label },
     ],
 
-    searchText: (r) => [r.id, customerName(r.customerId), employeeName(r.employeeId), BF.orders.STATUS[r.status].label, ...r.items.map((it) => productName(it.productId))].join(' '),
+    searchText: (r) => [r.id, customerName(r.customerId), employeeName(r.employeeId), BF.orders.statusOf(r.status).label, ...r.items.map((it) => productName(it.productId))].join(' '),
 
     filters: [
-      { key: 'status', label: 'Statut', options: () => Object.entries(BF.orders.STATUS).map(([value, s]) => ({ value, label: s.label })) },
+      { key: 'status', label: 'Statut', options: () => Object.entries(BF.orders.STATUS).map(([value, s]) => ({ value, label: s.label })), match: (r, v) => (BF.orders.STATUS[r.status] ? r.status : ({ processing: 'pending', confirmed: 'pending', delivered: 'completed' })[r.status]) === v },
       { key: 'customerId', label: 'Client', options: () => S.all('customers').map((c) => ({ value: c.id, label: c.name })) },
-      { key: 'employeeId', label: 'Employé', options: () => S.all('employees').map((e) => ({ value: e.id, label: `${e.firstName} ${e.lastName}` })) },
+      { key: 'employeeId', label: 'Employé', options: () => S.all('employees').map((e) => ({ value: e.id, label: personName(e) })) },
     ],
 
     details,

@@ -4,8 +4,9 @@
    - A cancelled order releases its stock.
    - Editing / deleting an order restores the previous stock first.
    - The unit price is frozen at order time.
-   The User space calls BF.orders.create(); the Admin space uses
-   create / update / remove. Permissions are checked here.
+   The User service calls the validated storage order operation;
+   Admin uses create / update / remove here. Permissions are checked
+   in the shared policy and storage API.
    ========================================================= */
 (function () {
   'use strict';
@@ -70,8 +71,19 @@
     return round2((items || []).reduce((sum, it) => sum + it.quantity * it.unitPrice, 0));
   }
 
+  // Older/User-side statuses mapped onto the three official ones.
+  const STATUS_ALIASES = { processing: 'pending', confirmed: 'pending', delivered: 'completed' };
+
   BF.orders = {
     STATUS,
+
+    /** YYYY-MM-DD for orders from either space (Admin: date · User: orderDate). */
+    dateOf(o) { return String((o && (o.date || o.orderDate || o.createdAt)) || '').slice(0, 10); },
+
+    /** { label, tone } for any status value, never undefined. */
+    statusOf(status) {
+      return STATUS[status] || STATUS[STATUS_ALIASES[status]] || { label: status || '—', tone: 'neutral' };
+    },
     ValidationError,
     total,
     validate,
@@ -89,6 +101,11 @@
 
     create(data) {
       BF.permissions.assert('orders', 'create');
+      const session = BF.auth.current();
+      if (session?.role === 'user') {
+        if (!session.employeeId) throw new ValidationError({ employeeId: 'Le compte User n\'est associé à aucun employé.' });
+        if (data.employeeId !== session.employeeId) throw new ValidationError({ employeeId: 'Une commande User doit utiliser l\'employé du compte courant.' });
+      }
       // Only roles allowed to update orders may choose a status other than "pending".
       const status = BF.permissions.can('orders', 'update') && data.status ? data.status : 'pending';
       const input = { ...data, status, items: mergeItems(data.items) };

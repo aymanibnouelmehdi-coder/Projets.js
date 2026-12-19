@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    try {
+      if (window.localStorage.getItem("bizflow_user_theme") === "dark") {
+        document.documentElement.dataset.theme = "dark";
+      }
+    } catch { /* Theme preference is optional when storage is unavailable. */ }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/css/variables.css">
+  <link rel="stylesheet" href="../shared/css/layout.css">
+  <link rel="stylesheet" href="../shared/css/components.css">
+  <link rel="stylesheet" href="css/user.css">
+  <title>BizFlow - Espace utilisateur</title>
+</head>
+<body>
+  <div class="user-layout app">
+    <aside class="user-sidebar sidebar" id="sidebar" aria-label="Navigation principale de l'utilisateur">
+      <header class="sidebar-brand sidebar__brand">
+        <a class="brand-link" href="#dashboard" aria-label="BizFlow - Accueil du tableau de bord">
+          <span class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+          </span>
+          <span class="brand-copy">
+            <span class="brand-name">BizFlow</span>
+            <span class="brand-description">Gestion d'entreprise</span>
+          </span>
+          <span class="role-tag">Utilisateur</span>
+        </a>
+        <button class="mobile-navigation-toggle" id="mobile-navigation-toggle" type="button" aria-controls="sidebar-navigation" aria-expanded="false" aria-label="Ouvrir le menu de navigation">
+          <span aria-hidden="true">☰</span><span>Menu</span>
+        </button>
+      </header>
+
+      <nav class="sidebar-navigation sidebar__nav" id="sidebar-navigation" aria-label="Espace utilisateur">
+        <ul>
+          <li>
+            <a class="sidebar__link" href="#dashboard" aria-current="page"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Tableau de bord</span></a>
+          </li>
+          <li>
+            <a class="sidebar__link" href="#customers"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Clients</span></a>
+          </li>
+          <li>
+            <a class="sidebar__link" href="#products"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg><span>Produits</span></a>
+          </li>
+          <li>
+            <a class="sidebar__link" href="#suppliers"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg><span>Fournisseurs</span></a>
+          </li>
+          <li>
+            <a class="sidebar__link" href="#employees"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg><span>Mon profil</span></a>
+          </li>
+          <li>
+            <a class="sidebar__link" href="#orders"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg><span>Commandes</span></a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-account sidebar__footer">
+        <span class="avatar" id="user-avatar" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></span>
+        <section class="user-profile sidebar__user" aria-label="Profil utilisateur">
+          <span class="user-profile-name sidebar__user-name">Nom de l'utilisateur</span>
+          <span class="user-profile-role sidebar__user-role">Utilisateur</span>
+        </section>
+
+        <button class="logout-action sidebar__logout" type="button" aria-label="Se déconnecter" title="Se déconnecter">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>
+          <span class="visually-hidden">Déconnexion</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="user-workspace">
+      <header class="user-navbar">
+        <div class="navbar-tools">
+          <div class="language-selector">
+            <label for="workspace-language">Langue</label>
+            <select id="workspace-language" name="language">
+              <option value="fr" selected>Français</option>
+              <option value="en">English</option>
+              <option value="ar">العربية</option>
+            </select>
+          </div>
+
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Activer le mode sombre" title="Activer le mode sombre" aria-pressed="false">
+            <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.6 8.6 0 1 0 20.2 15.1Z"/><path d="M16 3v4M14 5h4"/></svg>
+            <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg>
+          </button>
+
+          <section class="navbar-profile" aria-label="Informations du profil utilisateur">
+            <span class="navbar-profile-avatar" aria-hidden="true"></span>
+            <span class="navbar-profile-copy">
+              <span class="navbar-profile-name">Nom de l'utilisateur</span>
+              <span class="navbar-profile-role">Utilisateur</span>
+            </span>
+          </section>
+        </div>
+      </header>
+
+      <main class="user-main" id="main-content">
+        <section class="welcome-section dashboard-overview" id="dashboard" aria-labelledby="welcome-title">
+          <div class="welcome-content">
+            <h2 id="welcome-title">Tableau de bord</h2>
+            <p class="dashboard-overview-meta">
+              <span>Espace utilisateur</span>
+              <span class="dashboard-overview-separator" aria-hidden="true">·</span>
+              <time id="current-date"></time>
+            </p>
+          </div>
+
+          <button class="primary-action create-order-action btn btn-primary" type="button" data-action="open-create-order" data-target="create-order-section">
+            <svg class="dashboard-overview-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Créer une commande</span>
+          </button>
+        </section>
+
+        <section class="kpi-section" aria-labelledby="kpi-section-title">
+          <h2 id="kpi-section-title">Indicateurs clés</h2>
+
+          <div class="kpi-grid">
+            <article class="kpi-card card kpi kpi-customers" id="kpi-customers">
+              <span class="kpi-icon kpi__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+              <div class="kpi-copy min-w-0">
+                <h3 class="kpi__label">Clients</h3>
+                <p class="kpi-value kpi__value" id="total-customers">—</p>
+                <p class="kpi-description kpi__meta">Nombre total de clients</p>
+              </div>
+            </article>
+
+            <article class="kpi-card card kpi kpi-products" id="kpi-products">
+              <span class="kpi-icon kpi__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg></span>
+              <div class="kpi-copy min-w-0">
+                <h3 class="kpi__label">Produits</h3>
+                <p class="kpi-value kpi__value" id="total-products">—</p>
+                <p class="kpi-description kpi__meta">Nombre total de produits</p>
+              </div>
+            </article>
+
+            <article class="kpi-card card kpi kpi-suppliers" id="kpi-suppliers">
+              <span class="kpi-icon kpi__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg></span>
+              <div class="kpi-copy min-w-0">
+                <h3 class="kpi__label">Fournisseurs</h3>
+                <p class="kpi-value kpi__value" id="total-suppliers">—</p>
+                <p class="kpi-description kpi__meta">Nombre total de fournisseurs</p>
+              </div>
+            </article>
+
+            <article class="kpi-card card kpi kpi-orders" id="kpi-orders">
+              <span class="kpi-icon kpi__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg></span>
+              <div class="kpi-copy min-w-0">
+                <h3 class="kpi__label">Commandes</h3>
+                <p class="kpi-value kpi__value" id="total-orders">—</p>
+                <p class="kpi-description kpi__meta">Nombre total de commandes</p>
+              </div>
+            </article>
+
+            <article class="kpi-card card kpi kpi-revenue">
+              <span class="kpi-icon kpi__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 7-8.5 8.5-5-5L2 17M16 7h6v6"/></svg></span>
+              <div class="kpi-copy min-w-0">
+                <h3 class="kpi__label">Chiffre d'affaires</h3>
+                <p class="kpi-value kpi__value" id="total-revenue">—</p>
+                <p class="kpi-description kpi__meta">Chiffre d'affaires total</p>
+              </div>
+            </article>
+
+            <article class="kpi-card card kpi kpi-low-stock" id="kpi-low-stock">
+              <span class="kpi-icon kpi__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg></span>
+              <div class="kpi-copy min-w-0">
+                <h3 class="kpi__label">Stock à réapprovisionner</h3>
+                <p class="kpi-value kpi__value" id="total-low-stock">—</p>
+                <p class="kpi-description kpi__meta">Produits au seuil minimum ou en dessous</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <p class="dashboard-data-status" id="dashboard-data-status" role="status" hidden></p>
+
+        <section class="charts-section" aria-labelledby="charts-section-title">
+          <h2 id="charts-section-title">Analyses graphiques</h2>
+
+          <div class="charts-grid">
+            <article class="chart-card card chart-card-line" aria-labelledby="orders-overview-title">
+              <header class="chart-card-header">
+                <h3 id="orders-overview-title">Commandes par mois</h3>
+                <p>Évolution des commandes sur les six derniers mois.</p>
+              </header>
+              <div
+                class="chart-placeholder"
+                id="orders-overview-chart"
+                role="group"
+                aria-label="Graphique linéaire de la vue d'ensemble des commandes"
+              ></div>
+            </article>
+
+            <article class="chart-card card chart-card-bar" aria-labelledby="revenue-analysis-title">
+              <header class="chart-card-header">
+                <h3 id="revenue-analysis-title">Chiffre d'affaires par client</h3>
+                <p>Comparaison des commandes non annulées.</p>
+              </header>
+              <div
+                class="chart-placeholder"
+                id="revenue-analysis-chart"
+                role="group"
+                aria-label="Graphique en barres de l'analyse des revenus"
+              ></div>
+            </article>
+
+            <article class="chart-card card chart-card-pie" aria-labelledby="orders-status-title">
+              <header class="chart-card-header">
+                <h3 id="orders-status-title">Commandes par statut</h3>
+                <p>Répartition des commandes selon leur statut.</p>
+              </header>
+              <div
+                class="chart-placeholder"
+                id="orders-status-chart"
+                role="group"
+                aria-label="Graphique circulaire des commandes par statut"
+              ></div>
+            </article>
+
+            <article class="chart-card card chart-card-donut" aria-labelledby="products-category-title">
+              <header class="chart-card-header">
+                <h3 id="products-category-title">Produits par catégorie</h3>
+                <p>Répartition des produits par catégorie.</p>
+              </header>
+              <div
+                class="chart-placeholder"
+                id="products-category-chart"
+                role="group"
+                aria-label="Graphique en anneau des produits par catégorie"
+              ></div>
+            </article>
+
+            <article class="chart-card card chart-card-area" aria-labelledby="monthly-performance-title">
+              <header class="chart-card-header">
+                <h3 id="monthly-performance-title">Performance mensuelle</h3>
+                <p>Valeur moyenne des commandes non annulées.</p>
+              </header>
+              <div
+                class="chart-placeholder"
+                id="monthly-performance-chart"
+                role="group"
+                aria-label="Graphique en aires de la performance mensuelle"
+              ></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="recent-orders-section card" id="recent-orders" aria-labelledby="recent-orders-title">
+          <header class="section-header">
+            <h2 id="recent-orders-title">Commandes récentes</h2>
+          </header>
+
+          <div class="table-container">
+            <table class="data-table table recent-orders-table">
+              <caption>Liste des commandes récentes</caption>
+              <thead>
+                <tr>
+                  <th scope="col">N° de commande</th>
+                  <th scope="col">Client</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Total</th>
+                  <th scope="col">Paiement</th>
+                  <th scope="col">Statut</th>
+                  <th scope="col">Action</th>
+                </tr>
+              </thead>
+              <tbody id="recent-orders-table-body">
+                <tr class="table-placeholder-row">
+                  <td>—</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td>
+                    <button class="table-action btn btn-outline-secondary" type="button" disabled aria-label="Voir les détails de la commande">
+                      Afficher
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="low-stock-section card" id="low-stock-products" aria-labelledby="low-stock-title">
+          <header class="section-header">
+            <h2 id="low-stock-title">Produits à faible stock</h2>
+          </header>
+
+          <div class="table-container">
+            <table class="data-table table low-stock-table">
+              <caption>Liste des produits à faible stock</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Produit</th>
+                  <th scope="col">SKU</th>
+                  <th scope="col">Stock disponible</th>
+                  <th scope="col">Minimum Stock</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody id="low-stock-table-body">
+                <tr class="table-placeholder-row">
+                  <td>—</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td>—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="quick-actions-section card" aria-labelledby="quick-actions-title">
+          <h2 id="quick-actions-title">Action rapides</h2>
+
+          <nav class="quick-actions" aria-label="Action rapides">
+            <a class="quick-action-link" href="#customers">Voir les clients</a>
+            <a class="quick-action-link" href="#products">Voir les produits</a>
+            <a class="quick-action-link" href="#orders">Voir les commandes</a>
+          </nav>
+        </section>
+
+        <dialog class="record-details-dialog" id="record-details-dialog" aria-labelledby="record-details-title">
+          <header class="record-details-header">
+            <h2 id="record-details-title">Détails</h2>
+            <button class="dialog-close-action btn btn-outline-secondary" type="button" data-dialog-close aria-label="Fermer les détails">Fermer</button>
+          </header>
+          <div id="record-details-body"></div>
+        </dialog>
+
+        <section class="module-section card customers-module" id="customers" data-module="customers" aria-labelledby="customers-title" hidden>
+          <header class="module-header">
+            <div>
+              <h2 id="customers-title">Clients</h2>
+              <p>Consultez, recherchez et exportez les informations des clients.</p>
+            </div>
+            <p class="module-count" aria-live="polite">Clients correspondants : <strong id="customers-count">—</strong></p>
+            <div class="module-export-actions">
+              <button class="export-action btn btn-outline-secondary" id="export-customers" type="button">Exporter en CSV</button>
+              <button class="export-action btn btn-outline-secondary" id="export-customers-pdf" type="button" title="Imprimer / Enregistrer en PDF">Exporter en PDF</button>
+            </div>
+          </header>
+
+          <form class="module-filters toolbar" role="search" aria-label="Rechercher des clients">
+            <div class="filter-field">
+              <label for="customers-search">Nom, e-mail ou entreprise</label>
+              <input id="customers-search" name="customers-search" type="search" placeholder="Rechercher un client">
+            </div>
+            <div class="filter-field">
+              <label for="customers-city">Ville</label>
+              <select id="customers-city" name="customers-city">
+                <option value="">Toutes les villes</option>
+              </select>
+            </div>
+          </form>
+
+          <button class="filter-reset-action filter-reset-all btn btn-outline-secondary" type="button" data-reset-filters="customers">Effacer les filtres</button>
+          <p class="module-data-status" id="customers-data-status" role="status" aria-live="polite">Chargement des clients…</p>
+
+          <div class="table-container">
+            <table class="data-table table customers-table">
+              <caption>Liste des clients</caption>
+              <thead>
+                <tr>
+                  <th scope="col" data-sort="customer" aria-sort="none"><button class="sort-button" type="button" data-sort="customer">Nom du client<span class="sort-indicator" aria-hidden="true"></span></button></th>
+                  <th scope="col" data-sort="email" aria-sort="none"><button class="sort-button" type="button" data-sort="email">E-mail<span class="sort-indicator" aria-hidden="true"></span></button></th>
+                  <th scope="col" data-sort="phone" aria-sort="none"><button class="sort-button" type="button" data-sort="phone">Téléphone<span class="sort-indicator" aria-hidden="true"></span></button></th>
+                  <th scope="col" data-sort="company" aria-sort="none"><button class="sort-button" type="button" data-sort="company">Entreprise<span class="sort-indicator" aria-hidden="true"></span></button></th>
+                  <th scope="col" data-sort="city" aria-sort="none"><button class="sort-button" type="button" data-sort="city">Ville<span class="sort-indicator" aria-hidden="true"></span></button></th>
+                  <th scope="col" data-sort="registration-date" aria-sort="none"><button class="sort-button" type="button" data-sort="registration-date">Date d'inscription<span class="sort-indicator" aria-hidden="true"></span></button></th>
+                  <th scope="col">Action</th>
+                </tr>
+              </thead>
+              <tbody id="customers-table-body">
+                <tr class="table-placeholder-row">
+                  <td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>
+                  <td><button class="table-action btn btn-outline-secondary" type="button" disabled aria-label="Voir les détails du client">Afficher</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <nav class="pagination" aria-label="Pagination des clients">
+            <button type="button" class="pagination-previous btn btn-outline-secondary" disabled>Précédent</button>
+            <span>Page <strong id="customers-current-page">—</strong> sur <strong id="customers-total-pages">—</strong></span>
+            <button type="button" class="pagination-next btn btn-outline-secondary" disabled>Suivant</button>
+            <label for="customers-page-size">Éléments par page</label>
+            <select id="customers-page-size" name="customers-page-size" aria-label="Nombre de clients par page">
+              <option value="10">10</option><option value="25">25</option><option value="50">50</option>
+            </select>
+          </nav>
+
+        </section>
+
+        <section class="module-section card products-module" id="products" data-module="products" aria-labelledby="products-title" hidden>
+          <header class="module-header">
+            <div>
+              <h2 id="products-title">Produits</h2>
+              <p>Consultez, recherchez et exportez les informations des produits.</p>
+            </div>
+            <p class="module-count" aria-live="polite">Produits correspondants : <strong id="products-count">—</strong></p>
+            <div class="module-export-actions">
+              <button class="export-action btn btn-outline-secondary" id="export-products" type="button">Exporter en CSV</button>
+              <button class="export-action btn btn-outline-secondary" id="export-products-pdf" type="button" title="Imprimer / Enregistrer en PDF">Exporter en PDF</button>
+            </div>
+          </header>
+
+          <form class="module-filters toolbar" role="search" aria-label="Rechercher des produits">
+            <div class="filter-field">
+              <label for="products-search">Nom, référence, catégorie, description ou fournisseur</label>
+              <div class="product-search-controls">
+                <input id="products-search" name="products-search" type="search" placeholder="Rechercher un produit">
+                <button class="filter-reset-action btn btn-outline-secondary" id="products-clear-search" type="button" aria-label="Effacer la recherche produit">Effacer</button>
+              </div>
+            </div>
+            <div class="filter-field">
+              <label for="products-category">Catégorie</label>
+              <select id="products-category" name="products-category"><option value="">Toutes les catégories</option></select>
+            </div>
+            <div class="filter-field">
+              <label for="products-supplier">Fournisseur</label>
+              <select id="products-supplier" name="products-supplier"><option value="">Tous les fournisseurs</option></select>
+            </div>
+            <div class="filter-field">
+              <label for="products-stock-status">Statut du stock</label>
+              <select id="products-stock-status" name="products-stock-status">
+                <option value="all">Tous les stocks</option>
+                <option value="in-stock">En stock</option>
+                <option value="low-stock">Stock faible</option>
+                <option value="out-of-stock">Rupture de stock</option>
+              </select>
+            </div>
+          </form>
+
+          <button class="filter-reset-action filter-reset-all btn btn-outline-secondary" type="button" data-reset-filters="products">Effacer les filtres</button>
+          <p class="module-data-status" id="products-data-status" role="status" aria-live="polite">Chargement des produits…</p>
+
+          <div class="table-container">
+            <table class="data-table table products-table">
+              <caption>Liste des produits</caption>
+              <thead><tr>
+                <th scope="col" data-sort="name" aria-sort="none"><button class="sort-button" type="button" data-sort="name">Produit<span class="sort-indicator" aria-hidden="true"></span></button></th>
+                <th scope="col" data-sort="sku" aria-sort="none"><button class="sort-button" type="button" data-sort="sku">SKU / Référence<span class="sort-indicator" aria-hidden="true"></span></button></th>
+                <th scope="col" data-sort="category" aria-sort="none"><button class="sort-button" type="button" data-sort="category">Catégorie<span class="sort-indicator" aria-hidden="true"></span></button></th>
+                <th scope="col">Description</th>
+                <th scope="col" data-sort="price" aria-sort="none"><button class="sort-button" type="button" data-sort="price">Prix<span class="sort-indicator" aria-hidden="true"></span></button></th>
+                <th scope="col" data-sort="stock" aria-sort="none"><button class="sort-button" type="button" data-sort="stock">Stock<span class="sort-indicator" aria-hidden="true"></span></button></th>
+                <th scope="col">Stock minimum</th>
+                <th scope="col" data-sort="supplier" aria-sort="none"><button class="sort-button" type="button" data-sort="supplier">Fournisseur<span class="sort-indicator" aria-hidden="true"></span></button></th>
+                <th scope="col">État du produit</th>
+                <th scope="col">État du stock</th>
+                <th scope="col">Action</th>
+              </tr></thead>
+              <tbody id="products-table-body"><tr class="table-placeholder-row">
+                <td colspan="11">Chargement des produits…</td>
+              </tr></tbody>
+            </table>
+          </div>
+
+          <nav class="pagination" aria-label="Pagination des produits">
+            <button type="button" class="pagination-previous btn btn-outline-secondary" disabled>Précédent</button>
+            <span>Page <strong id="products-current-page">—</strong> sur <strong id="products-total-pages">—</strong></span>
+            <button type="button" class="pagination-next btn btn-outline-secondary" disabled>Suivant</button>
+            <label for="products-page-size">Éléments par page</label>
+            <select id="products-page-size" name="products-page-size" aria-label="Nombre de produits par page"><option value="10">10</option><option value="25">25</option><option value="50">50</option></select>
+          </nav>
+
+        </section>
+
+        <section class="module-section card suppliers-module" id="suppliers" data-module="suppliers" aria-labelledby="suppliers-title" hidden>
+          <header class="module-header">
+            <div><h2 id="suppliers-title">Fournisseurs</h2><p>Consultez, recherchez et exportez les informations des fournisseurs.</p></div>
+            <p class="module-count" aria-live="polite">Fournisseurs correspondants : <strong id="suppliers-count">—</strong></p>
+            <div class="module-export-actions">
+              <button class="export-action btn btn-outline-secondary" id="export-suppliers" type="button">Exporter en CSV</button>
+              <button class="export-action btn btn-outline-secondary" id="export-suppliers-pdf" type="button" title="Imprimer / Enregistrer en PDF">Exporter en PDF</button>
+            </div>
+          </header>
+
+          <form class="module-filters toolbar" role="search" aria-label="Rechercher des fournisseurs">
+            <div class="filter-field">
+              <label for="suppliers-search">Rechercher un fournisseur</label>
+              <div class="supplier-search-controls">
+                <input id="suppliers-search" name="suppliers-search" type="search" placeholder="Rechercher un fournisseur">
+                <button class="filter-reset-action btn btn-outline-secondary" id="suppliers-clear-search" type="button" aria-label="Effacer la recherche fournisseur">Effacer</button>
+              </div>
+            </div>
+            <div class="filter-field"><label for="suppliers-city">Ville</label><select id="suppliers-city" name="suppliers-city"><option value="">Toutes les villes</option></select></div>
+            <div class="filter-field"><label for="suppliers-status">Statut</label><select id="suppliers-status" name="suppliers-status"><option value="">Tous les statuts</option></select></div>
+            <div class="filter-field"><label for="suppliers-category">Catégorie</label><select id="suppliers-category" name="suppliers-category"><option value="">Toutes les catégories</option></select></div>
+          </form>
+
+          <button class="filter-reset-action filter-reset-all btn btn-outline-secondary" type="button" data-reset-filters="suppliers">Effacer les filtres</button>
+          <p class="module-data-status" id="suppliers-data-status" role="status" aria-live="polite">Chargement des fournisseurs…</p>
+
+          <div class="table-container"><table class="data-table table suppliers-table"><caption>Liste des fournisseurs</caption>
+            <thead><tr>
+              <th scope="col" data-sort="company" aria-sort="none"><button class="sort-button" type="button" data-sort="company">Entreprise<span class="sort-indicator" aria-hidden="true"></span></button></th>
+              <th scope="col" data-sort="contact" aria-sort="none"><button class="sort-button" type="button" data-sort="contact">Personne de contact<span class="sort-indicator" aria-hidden="true"></span></button></th>
+              <th scope="col" data-sort="email" aria-sort="none"><button class="sort-button" type="button" data-sort="email">E-mail<span class="sort-indicator" aria-hidden="true"></span></button></th>
+              <th scope="col" data-sort="phone" aria-sort="none"><button class="sort-button" type="button" data-sort="phone">Téléphone<span class="sort-indicator" aria-hidden="true"></span></button></th>
+              <th scope="col" data-sort="city" aria-sort="none"><button class="sort-button" type="button" data-sort="city">Ville<span class="sort-indicator" aria-hidden="true"></span></button></th>
+              <th scope="col" data-sort="category" aria-sort="none"><button class="sort-button" type="button" data-sort="category">Catégorie<span class="sort-indicator" aria-hidden="true"></span></button></th>
+              <th scope="col" data-sort="status" aria-sort="none"><button class="sort-button" type="button" data-sort="status">Statut<span class="sort-indicator" aria-hidden="true"></span></button></th>
+              <th scope="col">Action</th>
+            </tr></thead>
+            <tbody id="suppliers-table-body"><tr class="table-placeholder-row"><td colspan="8">Chargement des fournisseurs…</td></tr></tbody>
+          </table></div>
+
+          <nav class="pagination" aria-label="Pagination des fournisseurs">
+            <button type="button" class="pagination-previous btn btn-outline-secondary" disabled>Précédent</button><span>Page <strong id="suppliers-current-page">—</strong> sur <strong id="suppliers-total-pages">—</strong></span><button type="button" class="pagination-next btn btn-outline-secondary" disabled>Suivant</button>
+            <label for="suppliers-page-size">Éléments par page</label><select id="suppliers-page-size" name="suppliers-page-size" aria-label="Nombre de fournisseurs par page"><option value="10">10</option><option value="25">25</option><option value="50">50</option></select>
+          </nav>
+
+        </section>
+
+        <section class="module-section card employees-module" id="employees" data-module="employees" aria-labelledby="employees-title" hidden>
+          <header class="module-header employee-profile-header">
+            <div><h2 id="employees-title">Mon profil employé</h2><p>Consultez les informations disponibles sur votre profil professionnel.</p></div>
+          </header>
+          <aside class="detail-placeholder card employee-profile-card" id="employee-detail" aria-labelledby="employee-detail-title">
+            <h3 id="employee-detail-title">Mon profil</h3>
+            <p id="employee-profile-status" class="employee-profile-status" role="status" aria-live="polite">Chargement du profil employé…</p>
+            <dl id="employee-profile-fields" class="employee-profile-fields" aria-label="Informations de mon profil" hidden></dl>
+          </aside>
+        </section>
+
+        <section class="module-section card orders-module" id="orders" data-module="orders" aria-labelledby="orders-title" hidden>
+          <header class="module-header">
+            <div><h2 id="orders-title">Commandes</h2><p>Consultez les commandes et suivez leur statut.</p></div>
+            <p class="module-count">Commandes correspondantes : <strong id="orders-count">—</strong></p>
+            <button class="primary-action create-order-action btn btn-primary" id="create-order-action" type="button" data-action="open-create-order" data-target="create-order-section">Créer une commande</button>
+            <div class="module-export-actions">
+              <button class="export-action btn btn-outline-secondary" id="export-orders" type="button">Exporter en CSV</button>
+              <button class="export-action btn btn-outline-secondary" id="export-orders-pdf" type="button" title="Imprimer / Enregistrer en PDF">Exporter en PDF</button>
+            </div>
+          </header>
+          <form class="module-filters toolbar" role="search" aria-label="Rechercher des commandes">
+            <div class="filter-field"><label for="orders-search">Numéro de commande ou client</label><input id="orders-search" name="orders-search" type="search" placeholder="Rechercher une commande"></div>
+            <div class="filter-field"><label for="orders-status">Statut de commande</label><select id="orders-status" name="orders-status"><option value="">Tous les statuts</option></select></div>
+            <div class="filter-field"><label for="orders-payment-status">Statut de paiement</label><select id="orders-payment-status" name="orders-payment-status"><option value="">Tous les paiements</option></select></div>
+            <div class="filter-field"><label for="orders-date-from">Date de début</label><input id="orders-date-from" name="orders-date-from" type="date"></div>
+            <div class="filter-field"><label for="orders-date-to">Date de fin</label><input id="orders-date-to" name="orders-date-to" type="date"></div>
+          </form>
+          <button class="filter-reset-action filter-reset-all btn btn-outline-secondary" type="button" data-reset-filters="orders">Effacer les filtres</button>
+          <p class="module-data-status" id="orders-data-status" role="status" aria-live="polite">Chargement des commandes…</p>
+          <div class="table-container"><table class="data-table table orders-table"><caption>Liste des commandes</caption>
+            <thead><tr>
+              <th scope="col" data-sort="orderNumber" aria-sort="none"><button class="sort-button" type="button" data-sort="orderNumber">N° de commande<span class="sort-indicator" aria-hidden="true"></span></button></th>
+              <th scope="col" data-sort="customer" aria-sort="none"><button class="sort-button" type="button" data-sort="customer">Client<span class="sort-indicator" aria-hidden="true"></span></button></th>
+              <th scope="col" data-sort="employee" aria-sort="none"><button class="sort-button" type="button" data-sort="employee">Employé<span class="sort-indicator" aria-hidden="true"></span></button></th>
+              <th scope="col" data-sort="date" aria-sort="descending"><button class="sort-button" type="button" data-sort="date">Date<span class="sort-indicator" aria-hidden="true"></span></button></th>
+              <th scope="col" data-sort="total" aria-sort="none"><button class="sort-button" type="button" data-sort="total">Total<span class="sort-indicator" aria-hidden="true"></span></button></th>
+              <th scope="col" data-sort="paymentStatus" aria-sort="none"><button class="sort-button" type="button" data-sort="paymentStatus">Paiement<span class="sort-indicator" aria-hidden="true"></span></button></th>
+              <th scope="col" data-sort="status" aria-sort="none"><button class="sort-button" type="button" data-sort="status">Statut<span class="sort-indicator" aria-hidden="true"></span></button></th><th scope="col">Action</th>
+            </tr></thead>
+            <tbody id="orders-table-body"><tr class="table-placeholder-row"><td colspan="8">Chargement des commandes…</td></tr></tbody>
+          </table></div>
+          <nav class="pagination" aria-label="Pagination des commandes">
+            <button type="button" class="pagination-previous btn btn-outline-secondary" disabled>Précédent</button>
+            <span>Page <strong id="orders-current-page">—</strong> sur <strong id="orders-total-pages">—</strong></span>
+            <button type="button" class="pagination-next btn btn-outline-secondary" disabled>Suivant</button>
+            <label for="orders-page-size">Éléments par page</label><select id="orders-page-size" name="orders-page-size" aria-label="Nombre de commandes par page"><option value="10">10</option><option value="25">25</option><option value="50">50</option></select>
+          </nav>
+        </section>
+
+        <section
+          class="module-section card create-order-section"
+          id="create-order-section"
+          data-module="create-order"
+          aria-labelledby="create-order-title"
+          hidden
+        >
+          <header class="module-header">
+            <div>
+              <p class="module-context">Nouvelle transaction</p>
+              <h2 id="create-order-title">Créer une commande</h2>
+              <p>Créez une nouvelle commande en indiquant le client, les produits et les informations de paiement.</p>
+            </div>
+            <a class="back-action btn btn-outline-secondary" href="#orders" data-action="back-to-orders">Retour aux commandes</a>
+          </header>
+
+          <form id="create-order-form" class="create-order-form" action="#" method="post">
+            <fieldset class="order-information-section">
+              <legend>Informations de la commande</legend>
+
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="order-number">N° de commande</label>
+                  <input
+                    id="order-number"
+                    name="orderNumber"
+                    type="text"
+                    value=""
+                    placeholder="Généré automatiquement"
+                    readonly
+                    aria-describedby="order-number-description"
+                  >
+                  <small id="order-number-description">Ce numéro sera attribué automatiquement.</small>
+                </div>
+
+                <div class="form-field">
+                  <label for="order-date">Date de commande</label>
+                  <input id="order-date" name="orderDate" type="date" required>
+                </div>
+
+                <div class="form-field">
+                  <label for="order-employee">Employé associé</label>
+                  <select id="order-employee" name="employeeId">
+                    <option value="">Sélectionner un employé</option>
+                  </select>
+                </div>
+
+                <div class="form-field">
+                  <label for="order-customer">Client</label>
+                  <select id="order-customer" name="customerId" required>
+                    <option value="">Sélectionner un client</option>
+                  </select>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="order-products-section">
+              <legend>Produits</legend>
+
+              <div class="table-container">
+                  <table class="data-table table order-items-table">
+                  <caption>Produits inclus dans la commande</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Produit</th>
+                      <th scope="col">Stock disponible</th>
+                      <th scope="col">Prix unitaire</th>
+                      <th scope="col">Quantité</th>
+                      <th scope="col">Sous-total</th>
+                      <th scope="col">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="order-items-table-body">
+                    <tr class="order-item-row" data-order-item-row>
+                      <td>
+                        <label class="visually-hidden" for="order-item-product-1">Product 1</label>
+                        <select id="order-item-product-1" name="orderItems[0].productId" required>
+                          <option value="">Sélectionner un produit</option>
+                        </select>
+                      </td>
+                      <td>
+                        <span id="order-item-stock-1" aria-label="Stock disponible du produit 1">—</span>
+                      </td>
+                      <td>
+                        <span id="order-item-price-1" aria-label="Prix unitaire du produit 1">—</span>
+                      </td>
+                      <td>
+                        <label class="visually-hidden" for="order-item-quantity-1">Quantité for product 1</label>
+                        <input
+                          id="order-item-quantity-1"
+                          name="orderItems[0].quantity"
+                          type="number"
+                          min="1"
+                          step="1"
+                          value="1"
+                          required
+                        >
+                      </td>
+                      <td>
+                        <span id="order-item-subtotal-1" aria-label="Sous-total du produit 1">—</span>
+                      </td>
+                      <td>
+                        <button
+                          class="remove-order-item"
+                          type="button"
+                          data-action="remove-order-item"
+                          aria-label="Remove product 1"
+                        >Remove</button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <button
+                class="add-product-action"
+                id="add-order-product"
+                type="button"
+                data-action="add-order-product"
+              >Ajouter un produit</button>
+            </fieldset>
+
+            <fieldset class="order-summary-section">
+              <legend>Résumé de la commande</legend>
+
+              <dl class="order-summary" aria-label="Résumé financier de la commande">
+                <div>
+                  <dt>Sous-total</dt>
+                  <dd id="order-subtotal">0</dd>
+                </div>
+                <div>
+                  <dt>Remise</dt>
+                  <dd id="order-discount">0</dd>
+                </div>
+                <div>
+                  <dt>Taxe</dt>
+                  <dd id="order-tax">0</dd>
+                </div>
+                <div class="grand-total-row">
+                  <dt>Total final</dt>
+                  <dd id="order-grand-total">0</dd>
+                </div>
+              </dl>
+            </fieldset>
+
+            <fieldset class="payment-information-section">
+              <legend>Informations de paiement</legend>
+
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="order-payment-status">Statut du paiement</label>
+                  <select id="order-payment-status" name="paymentStatus">
+                    <option value="pending">En attente</option>
+                    <option value="paid">Payée</option>
+                    <option value="partially-paid">Partiellement payée</option>
+                  </select>
+                </div>
+
+                <div class="form-field">
+                  <label for="order-payment-method">Mode de paiement</label>
+                  <select id="order-payment-method" name="paymentMethod">
+                    <option value="">Sélectionner un mode de paiement</option>
+                    <option value="cash">Espèces</option>
+                    <option value="bank-transfer">Virement bancaire</option>
+                    <option value="card">Carte</option>
+                  </select>
+                </div>
+
+                <div class="form-field">
+                  <label for="order-payment-reference">Référence de paiement</label>
+                  <input
+                    id="order-payment-reference"
+                    name="paymentReference"
+                    type="text"
+                    placeholder="Référence facultative"
+                  >
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="additional-information-section">
+              <legend>Informations complémentaires</legend>
+
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="order-notes">Notes</label>
+                  <textarea id="order-notes" name="notes" rows="4" placeholder="Notes concernant la commande"></textarea>
+                </div>
+
+                <div class="form-field">
+                  <label for="order-instructions">Instructions internes</label>
+                  <textarea
+                    id="order-instructions"
+                    name="internalInstructions"
+                    rows="4"
+                    placeholder="Instructions internes facultatives"
+                  ></textarea>
+                </div>
+              </div>
+            </fieldset>
+
+            <p id="order-create-availability" class="module-data-status" role="status" aria-live="polite" hidden></p>
+            <p id="order-form-status" class="module-data-status" role="status" aria-live="polite"></p>
+            <div class="form-actions">
+              <button
+                class="cancel-action btn btn-outline-secondary"
+                id="cancel-create-order"
+                type="button"
+                data-action="cancel-create-order"
+                data-target="orders"
+              >Annuler</button>
+              <button class="primary-action submit-order-action btn btn-primary" type="submit">Créer la commande</button>
+            </div>
+          </form>
+        </section>
+      </main>
+
+      <footer class="user-footer">
+        <p>
+          <span class="footer-brand">BizFlow</span>
+          <span class="footer-copyright">© 2026 BizFlow. Tous droits réservés.</span>
+        </p>
+      </footer>
+    </div>
+  </div>
+  <script src="../data/seed.js"></script>
+  <script src="../shared/js/storage.js"></script>
+  <script src="../shared/js/auth.js"></script>
+  <script src="../shared/js/permissions.js"></script>
+  <script src="../shared/js/orders-service.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

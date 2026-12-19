@@ -8,6 +8,7 @@
   const BF = (window.BF = window.BF || {});
 
   const SESSION_KEY = 'bizflow_session';
+  const SESSION_LIFETIME_MS = 8 * 60 * 60 * 1000;
   const ACCOUNTS = [
     { username: 'admin', password: 'admin123', role: 'admin', name: 'Administrateur' },
     { username: 'user', password: 'user123', role: 'user', name: 'Utilisateur' },
@@ -21,11 +22,13 @@
       if (!account) return null;
       // Employee linked by the Admin (shared/js/account-links.js), only if it is verified.
       const employeeId = BF.accountLinks ? BF.accountLinks.resolve(account.username) : null;
+      const loginAt = new Date();
       const session = {
         username: account.username,
         role: account.role,
         name: account.name,
-        loginAt: new Date().toISOString(),
+        loginAt: loginAt.toISOString(),
+        expiresAt: new Date(loginAt.getTime() + SESSION_LIFETIME_MS).toISOString(),
         ...(employeeId ? { employeeId } : {}),
       };
       localStorage.setItem(SESSION_KEY, JSON.stringify(session));
@@ -40,7 +43,32 @@
     logout() { localStorage.removeItem(SESSION_KEY); },
 
     current() {
-      try { return JSON.parse(localStorage.getItem(SESSION_KEY)); } catch (e) { return null; }
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (!raw) return null;
+
+        const session = JSON.parse(raw);
+        if (!session || typeof session !== 'object') return null;
+        if (!session.username || !session.role || !session.name) return null;
+        if (session.role !== 'user' && session.role !== 'admin') return null;
+
+        const loginTime = Date.parse(session.loginAt);
+        if (!Number.isFinite(loginTime)) return null;
+
+        let expirationTime = Date.parse(session.expiresAt);
+        if (!Number.isFinite(expirationTime)) {
+          expirationTime = loginTime + SESSION_LIFETIME_MS;
+        } else {
+          expirationTime = Math.min(expirationTime, loginTime + SESSION_LIFETIME_MS);
+        }
+
+        if (Date.now() >= expirationTime) {
+          localStorage.removeItem(SESSION_KEY);
+          return null;
+        }
+
+        return session;
+      } catch (e) { return null; }
     },
 
     /** Path of a role's space, relative to the project root. */
