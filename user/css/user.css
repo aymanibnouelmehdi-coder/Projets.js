@@ -776,6 +776,13 @@ textarea:focus {
   clip: rect(0, 0, 0, 0);
 }
 
+.customers-table caption,
+.products-table caption,
+.suppliers-table caption,
+.orders-table caption {
+  clip-path: inset(50%);
+}
+
 .low-stock-table caption {
   position: absolute;
   width: 1px;
