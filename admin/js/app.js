@@ -28,9 +28,7 @@
   function renderProfile() {
     const employee = BF.accountLinks.employee(session.username);
     const name = employee ? BF.accountLinks.displayName(employee) : t(session.accountName || session.name);
-    const role = employee
-      ? `${t('Administrateur')} · ${employee.position || employee.role || ''}`.replace(/ · $/, '')
-      : t('Administrateur · accès complet');
+    const role = t('Administrateur'); // same as the User space, which shows just its role
     document.querySelectorAll('[data-profile="name"]').forEach((n) => { n.textContent = name; n.title = name; });
     document.querySelectorAll('[data-profile="role"]').forEach((n) => { n.textContent = role; });
     document.querySelectorAll('[data-profile="avatar"]').forEach((n) => { n.textContent = BF.utils.initials(name); });

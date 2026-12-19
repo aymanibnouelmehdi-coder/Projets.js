@@ -152,8 +152,8 @@
             <p class="page-subtitle">${esc(t(cfg.subtitle))}</p>
           </div>
           <div class="page-actions">
-            <button class="btn btn-outline-secondary" data-act="csv">${icon('download')} CSV</button>
-            <button class="btn btn-outline-secondary" data-act="pdf">${icon('file')} PDF</button>
+            <button class="btn export-action" data-act="csv" type="button">${esc(t('Exporter en CSV'))}</button>
+            <button class="btn export-action" data-act="pdf" type="button" title="${esc(t('Imprimer / Enregistrer en PDF'))}">${esc(t('Exporter en PDF'))}</button>
             ${can('create') ? `<button class="btn btn-primary" data-act="create">${icon('plus')} ${esc(t(cfg.createLabel))}</button>` : ''}
           </div>
         </header>

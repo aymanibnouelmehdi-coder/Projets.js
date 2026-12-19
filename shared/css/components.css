@@ -38,7 +38,7 @@
 .btn-icon.text-danger-hover:hover { color: var(--color-danger); background: #FEE2E2; }
 
 /* ---------- Forms ---------- */
-.form-control, .form-select { border-color: var(--color-border); min-height: 40px; }
+.form-control, .form-select { border-color: var(--color-border); min-height: 40px; font-size: 14px; background-color: var(--color-surface); }
 .form-control:focus, .form-select:focus {
   border-color: var(--color-primary-light);
   box-shadow: 0 0 0 0.2rem rgba(20, 184, 166, 0.18);
@@ -49,7 +49,8 @@
 .card {
   --bs-card-border-color: var(--color-border);
   --bs-card-border-radius: var(--radius-card);
-  --bs-card-cap-bg: var(--color-white);
+  --bs-card-bg: var(--color-surface);
+  --bs-card-cap-bg: var(--color-surface);
   box-shadow: var(--shadow-card);
 }
 .card-title { font-size: 15px; font-weight: 600; margin: 0; }

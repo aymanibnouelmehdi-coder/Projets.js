@@ -168,3 +168,33 @@ html[data-theme="dark"] .chart-tooltip { background: var(--theme-text-primary); 
 html[data-theme="dark"] .modal-content,
 html[data-theme="dark"] .toast { background: var(--theme-surface-raised); color: var(--theme-text-primary); }
 html[data-theme="dark"] .navbar-profile-avatar { background: var(--theme-accent-surface); color: var(--theme-accent-bright); border-color: var(--theme-border); }
+
+/* ---------- Same look as the User space (values copied from user/css/user.css) ---------- */
+.admin-app .page-title { color: var(--color-dark-teal); font-size: 1.375rem; font-weight: 500; line-height: 1.25; letter-spacing: normal; }
+.admin-app .page-subtitle { color: var(--color-text-secondary); }
+.admin-app .sidebar__nav { padding-top: var(--space-4, 16px); }
+.navbar-profile-name { font-size: 0.875rem; }
+.navbar-profile-role { font-size: 0.75rem; letter-spacing: 0.01em; }
+.admin-app .form-control:focus,
+.admin-app .form-select:focus { border-color: var(--color-primary-light); box-shadow: 0 0 0 0.2rem rgb(20 184 166 / 18%); }
+
+.export-action {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  padding-inline: var(--space-4, 16px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-button);
+  background: var(--color-white);
+  color: var(--color-primary-teal);
+  font-weight: 700;
+}
+.export-action:hover,
+.export-action:focus-visible { border-color: var(--color-accent-teal); background: rgb(20 184 166 / 8%); color: var(--color-primary-teal); }
+.admin-app .page-header .btn-primary { min-height: 42px; padding-inline: var(--space-4, 16px); font-weight: 700; }
+
+html[data-theme="dark"] .export-action { border-color: var(--theme-border); background: var(--theme-surface-raised); color: var(--theme-text-primary); }
+html[data-theme="dark"] .export-action:hover { border-color: var(--theme-accent-bright); background: var(--theme-accent-surface); color: #A7F3E8; }
+html[data-theme="dark"] .form-control,
+html[data-theme="dark"] .form-select { border-color: var(--theme-border); background-color: var(--theme-surface-raised); color: var(--theme-text-primary); }

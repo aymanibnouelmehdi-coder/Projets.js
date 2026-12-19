@@ -7,6 +7,9 @@
 (function () {
   'use strict';
   const rows = [
+    ["Exporter en CSV", "Export CSV", "تصدير CSV"],
+    ["Exporter en PDF", "Export as PDF", "تصدير PDF"],
+    ["Imprimer / Enregistrer en PDF", "Print / Save as PDF", "طباعة / حفظ كملف PDF"],
     ["À associer", "To link", "بحاجة إلى ربط"],
     ["Ne peut pas créer de commandes.", "Cannot create orders.", "لا يمكنه إنشاء طلبات."],
     ["Facultatif", "Optional", "اختياري"],
